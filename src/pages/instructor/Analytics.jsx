@@ -23,15 +23,15 @@ const Analytics = () => {
       setLoading(true);
       setError("");
       try {
-        const [dashRes, earningsRes, coursesRes] = await Promise.all([
+        const [dashRes, earningsRes, coursesRes] = await Promise.allSettled([
           axiosInstance.get(`/api/v1/instructors/${instructorId}/dashboard`),
           axiosInstance.get(`/api/v1/instructors/${instructorId}/earnings`),
           axiosInstance.get(`/api/v1/instructors/${instructorId}/courses`),
         ]);
 
-        const dash = dashRes.data?.data || dashRes.data || {};
-        const earn = earningsRes.data?.data || earningsRes.data || {};
-        const listRaw = coursesRes.data?.data || coursesRes.data || [];
+        const dash = dashRes.status === "fulfilled" ? (dashRes.value.data?.data || dashRes.value.data || {}) : {};
+        const earn = earningsRes.status === "fulfilled" ? (earningsRes.value.data?.data || earningsRes.value.data || {}) : {};
+        const listRaw = coursesRes.status === "fulfilled" ? (coursesRes.value.data?.data || coursesRes.value.data || []) : [];
         const list = Array.isArray(listRaw) ? listRaw : listRaw.courses || [];
 
         setDashboard(dash);
@@ -77,8 +77,8 @@ const Analytics = () => {
     return (
       <div className="flex items-center justify-center h-72">
         <div className="text-center">
-          <Loader2 className="w-10 h-10 animate-spin text-indigo-500 mx-auto mb-3" />
-          <p className="text-[#756E64] dark:text-[#7A7368]">Loading analytics...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-[#5B3E57] dark:text-[#D1A7CC] mx-auto mb-3" />
+          <p className="text-xs text-[#635E56] dark:text-[#A8A196] font-mono">Syncing studio telemetry...</p>
         </div>
       </div>
     );
@@ -86,12 +86,12 @@ const Analytics = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div className="rounded-3xl bg-gradient-to-r from-[#5B3E57] via-[#9A6B56] to-[#2B6747] p-6 text-white shadow-xl">
-        <h1 className="text-2xl font-bold">Instructor Analytics</h1>
-        <p className="text-indigo-50 mt-1">Live performance insights from backend APIs.</p>
+      <div className="rounded-2xl border border-[#E3DCD3] dark:border-white/[0.06] bg-[#FFFEFA] dark:bg-[#1D1C1A] p-6 shadow-xs">
+        <h1 className="text-2xl font-bold tracking-tight text-[#282521] dark:text-[#EDE8E1]">Instructor Performance Analytics</h1>
+        <p className="text-xs text-[#635E56] dark:text-[#A8A196] font-mono mt-1">Live telemetry streams from curriculum enrollment registers and earnings ledgers.</p>
       </div>
 
-      {error && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700 text-sm">{error}</div>}
+      {error && <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-rose-400 text-xs font-mono">{error}</div>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, idx) => (
@@ -100,27 +100,27 @@ const Analytics = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.05 }}
-            className="rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] p-4 shadow-sm"
+            className="rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] p-5 shadow-xs"
           >
             <div className="flex items-center justify-between">
-              <p className="text-sm text-[#756E64] dark:text-[#7A7368]">{stat.label}</p>
-              <stat.icon className="w-4 h-4 text-indigo-600" />
+              <p className="text-xs font-medium text-[#635E56] dark:text-[#A8A196]">{stat.label}</p>
+              <stat.icon className="w-4 h-4 text-[#5B3E57] dark:text-[#D1A7CC]" />
             </div>
-            <p className="text-2xl font-bold text-[#282521] dark:text-[#EDE8E1] mt-2">{stat.value}</p>
+            <p className="text-2xl font-bold tracking-tight text-[#282521] dark:text-[#EDE8E1] mt-2 font-mono">{stat.value}</p>
           </motion.div>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] p-5 shadow-sm">
-        <h2 className="font-semibold text-[#282521] dark:text-[#EDE8E1] mb-3">Course Activity</h2>
+      <div className="rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] p-6 shadow-xs">
+        <h2 className="text-base font-bold text-[#282521] dark:text-[#EDE8E1] mb-4">Curriculum Enrollment Distribution</h2>
         {courses.length === 0 ? (
-          <p className="text-[#756E64] dark:text-[#7A7368] text-sm">No courses available yet.</p>
+          <p className="text-xs text-[#635E56] dark:text-[#A8A196] font-mono">No active courses registered under this instructor identifier.</p>
         ) : (
-          <div className="space-y-3">
-            {courses.slice(0, 6).map((course, idx) => (
-              <div key={course.id || course.courseId || idx} className="flex items-center justify-between text-sm border-b border-slate-100 pb-2">
-                <span className="text-slate-700">{course.title || course.courseName || "Untitled course"}</span>
-                <span className="text-[#756E64] dark:text-[#7A7368]">{course.students || course.enrolledStudents || 0} students</span>
+          <div className="divide-y divide-[#E3DCD3]/50 dark:divide-white/[0.04]">
+            {courses.slice(0, 8).map((course, idx) => (
+              <div key={course.id || course.courseId || idx} className="flex items-center justify-between py-3 text-xs">
+                <span className="font-medium text-[#282521] dark:text-[#EDE8E1]">{course.title || course.courseName || "Untitled course"}</span>
+                <span className="text-[#635E56] dark:text-[#A8A196] font-mono">{course.students || course.enrolledStudents || 0} students enrolled</span>
               </div>
             ))}
           </div>

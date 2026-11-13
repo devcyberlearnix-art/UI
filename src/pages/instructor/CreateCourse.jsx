@@ -230,24 +230,7 @@ export const CreateCourse = ({ isEditing: propIsEditing = false }) => {
     const fetchExistingCourse = async () => {
       setIsLoadingExisting(true);
       try {
-        // Check local storage custom courses first for instantaneous hydration
-        const localList = JSON.parse(localStorage.getItem('lms_custom_courses') || '[]');
-        const localCourse = localList.find(
-          (c) =>
-            String(c.id) === String(paramCourseId) ||
-            String(c._id) === String(paramCourseId) ||
-            String(c.courseId) === String(paramCourseId)
-        );
-
-        if (localCourse && isMounted) {
-          setCourseState((prev) => ({
-            ...prev,
-            ...localCourse,
-            modules: localCourse.modules || prev.modules,
-          }));
-          setIsLoadingExisting(false);
-          return;
-        }
+        // Fetch directly from authoritative PostgreSQL API
 
         // Otherwise query backend APIs
         const apiData = await courseApi.getCourseById(paramCourseId);

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+ import { useState, useEffect } from "react";
 import axiosInstance from "../../api/axiosInstance";
 import { motion } from "framer-motion";
 import { Save, CheckCircle2, Shield, CreditCard, Bell, Sliders, RefreshCw } from "lucide-react";
@@ -32,40 +32,19 @@ const Settings = () => {
   const [activeTab, setActiveTab] = useState("platform");
 
   // Platform settings state
-  const [platformSettings, setPlatformSettings] = useState(() => {
-    try {
-      const cached = localStorage.getItem("asivo_platform_settings");
-      return cached ? { ...DEFAULT_PLATFORM, ...JSON.parse(cached) } : DEFAULT_PLATFORM;
-    } catch (e) {
-      return DEFAULT_PLATFORM;
-    }
-  });
+  const [platformSettings, setPlatformSettings] = useState(DEFAULT_PLATFORM);
   const [platformLoading, setPlatformLoading] = useState(false);
   const [platformSaving, setPlatformSaving] = useState(false);
   const [platformSuccess, setPlatformSuccess] = useState("");
 
   // Payment gateway state
-  const [paymentSettings, setPaymentSettings] = useState(() => {
-    try {
-      const cached = localStorage.getItem("asivo_payment_settings");
-      return cached ? { ...DEFAULT_PAYMENT, ...JSON.parse(cached) } : DEFAULT_PAYMENT;
-    } catch (e) {
-      return DEFAULT_PAYMENT;
-    }
-  });
+  const [paymentSettings, setPaymentSettings] = useState(DEFAULT_PAYMENT);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentSaving, setPaymentSaving] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState("");
 
   // Notifications state
-  const [notifications, setNotifications] = useState(() => {
-    try {
-      const cached = localStorage.getItem("asivo_notification_settings");
-      return cached ? { ...DEFAULT_NOTIFICATIONS, ...JSON.parse(cached) } : DEFAULT_NOTIFICATIONS;
-    } catch (e) {
-      return DEFAULT_NOTIFICATIONS;
-    }
-  });
+  const [notifications, setNotifications] = useState(DEFAULT_NOTIFICATIONS);
   const [notifLoading, setNotifLoading] = useState(false);
   const [notifSaving, setNotifSaving] = useState(false);
   const [notifSuccess, setNotifSuccess] = useState("");
@@ -76,21 +55,20 @@ const Settings = () => {
       setPlatformLoading(true);
       try {
         const { data } = await axiosInstance.get("/api/v1/admin/settings/platform");
-        if (data && typeof data === "object") {
-          const merged = {
-            siteName: data.siteName || DEFAULT_PLATFORM.siteName,
-            tagline: data.tagline || DEFAULT_PLATFORM.tagline,
-            supportEmail: data.supportEmail || DEFAULT_PLATFORM.supportEmail,
-            maintenanceMode: data.maintenanceMode ?? false,
-            maxUsers: data.maxUsers ?? 50000,
-            allowRegistrations: data.allowRegistrations ?? true,
-            sessionTimeout: data.sessionTimeout ?? 120,
-          };
-          setPlatformSettings(merged);
-          localStorage.setItem("asivo_platform_settings", JSON.stringify(merged));
+        const payload = data?.data || data;
+        if (payload && typeof payload === "object") {
+          setPlatformSettings({
+            siteName: payload.siteName || DEFAULT_PLATFORM.siteName,
+            tagline: payload.tagline || DEFAULT_PLATFORM.tagline,
+            supportEmail: payload.supportEmail || DEFAULT_PLATFORM.supportEmail,
+            maintenanceMode: payload.maintenanceMode ?? false,
+            maxUsers: payload.maxUsers ?? 50000,
+            allowRegistrations: payload.allowRegistrations ?? true,
+            sessionTimeout: payload.sessionTimeout ?? 120,
+          });
         }
       } catch (err) {
-        console.warn("[Admin Settings] Backend platform settings offline, using local cache");
+        console.error("[Admin Settings] Failed to load platform settings:", err);
       } finally {
         setPlatformLoading(false);
       }
@@ -102,17 +80,17 @@ const Settings = () => {
     setPlatformSaving(true);
     setPlatformSuccess("");
     try {
-      try {
-        await axiosInstance.put("/api/v1/admin/settings/platform", platformSettings);
-      } catch (e) {
-        console.warn("[Admin Settings] Backend PUT failed, persisting to local storage");
+      const { data } = await axiosInstance.put("/api/v1/admin/settings/platform", platformSettings);
+      const payload = data?.data || data;
+      if (payload && typeof payload === "object") {
+        setPlatformSettings(prev => ({ ...prev, ...payload }));
       }
-      localStorage.setItem("asivo_platform_settings", JSON.stringify(platformSettings));
       setPlatformSuccess("Platform settings updated successfully");
-      toast.success("Platform settings saved");
+      toast.success("Platform settings saved to database");
       setTimeout(() => setPlatformSuccess(""), 4000);
     } catch (err) {
-      toast.error("Failed to save settings");
+      console.error("[Admin Settings] Failed to save platform settings:", err);
+      toast.error(err.response?.data?.message || "Failed to save platform settings to database");
     } finally {
       setPlatformSaving(false);
     }
@@ -124,18 +102,17 @@ const Settings = () => {
       setPaymentLoading(true);
       try {
         const { data } = await axiosInstance.get("/api/v1/admin/settings/payment");
-        if (data && typeof data === "object") {
-          const merged = {
-            paymentGateway: data.paymentGateway || DEFAULT_PAYMENT.paymentGateway,
-            currency: data.currency || DEFAULT_PAYMENT.currency,
-            taxPercentage: data.taxPercentage ?? 18,
-            payoutSchedule: data.payoutSchedule || "biweekly",
-          };
-          setPaymentSettings(merged);
-          localStorage.setItem("asivo_payment_settings", JSON.stringify(merged));
+        const payload = data?.data || data;
+        if (payload && typeof payload === "object") {
+          setPaymentSettings({
+            paymentGateway: payload.paymentGateway || DEFAULT_PAYMENT.paymentGateway,
+            currency: payload.currency || DEFAULT_PAYMENT.currency,
+            taxPercentage: payload.taxPercentage ?? 18,
+            payoutSchedule: payload.payoutSchedule || "biweekly",
+          });
         }
       } catch (err) {
-        console.warn("[Admin Settings] Backend payment settings offline, using local cache");
+        console.error("[Admin Settings] Failed to load payment settings:", err);
       } finally {
         setPaymentLoading(false);
       }
@@ -147,17 +124,17 @@ const Settings = () => {
     setPaymentSaving(true);
     setPaymentSuccess("");
     try {
-      try {
-        await axiosInstance.put("/api/v1/admin/settings/payment", paymentSettings);
-      } catch (e) {
-        console.warn("[Admin Settings] Backend PUT payment failed, persisting to local storage");
+      const { data } = await axiosInstance.put("/api/v1/admin/settings/payment", paymentSettings);
+      const payload = data?.data || data;
+      if (payload && typeof payload === "object") {
+        setPaymentSettings(prev => ({ ...prev, ...payload }));
       }
-      localStorage.setItem("asivo_payment_settings", JSON.stringify(paymentSettings));
       setPaymentSuccess("Payment gateway settings saved successfully");
-      toast.success("Payment settings saved");
+      toast.success("Payment settings saved to database");
       setTimeout(() => setPaymentSuccess(""), 4000);
     } catch (err) {
-      toast.error("Failed to save payment settings");
+      console.error("[Admin Settings] Failed to save payment settings:", err);
+      toast.error(err.response?.data?.message || "Failed to save payment settings to database");
     } finally {
       setPaymentSaving(false);
     }
@@ -169,18 +146,17 @@ const Settings = () => {
       setNotifLoading(true);
       try {
         const { data } = await axiosInstance.get("/api/v1/admin/settings/notifications");
-        if (data && typeof data === "object") {
-          const merged = {
-            emailEnabled: data.emailEnabled ?? true,
-            smsEnabled: data.smsEnabled ?? false,
-            pushNotifications: data.pushNotifications ?? true,
-            digestFrequency: data.digestFrequency || "weekly",
-          };
-          setNotifications(merged);
-          localStorage.setItem("asivo_notification_settings", JSON.stringify(merged));
+        const payload = data?.data || data;
+        if (payload && typeof payload === "object") {
+          setNotifications({
+            emailEnabled: payload.emailEnabled ?? true,
+            smsEnabled: payload.smsEnabled ?? false,
+            pushNotifications: payload.pushNotifications ?? true,
+            digestFrequency: payload.digestFrequency || "weekly",
+          });
         }
       } catch (err) {
-        console.warn("[Admin Settings] Backend notification settings offline, using local cache");
+        console.error("[Admin Settings] Failed to load notification settings:", err);
       } finally {
         setNotifLoading(false);
       }
@@ -192,17 +168,17 @@ const Settings = () => {
     setNotifSaving(true);
     setNotifSuccess("");
     try {
-      try {
-        await axiosInstance.put("/api/v1/admin/settings/notifications", notifications);
-      } catch (e) {
-        console.warn("[Admin Settings] Backend PUT notifications failed, persisting locally");
+      const { data } = await axiosInstance.put("/api/v1/admin/settings/notifications", notifications);
+      const payload = data?.data || data;
+      if (payload && typeof payload === "object") {
+        setNotifications(prev => ({ ...prev, ...payload }));
       }
-      localStorage.setItem("asivo_notification_settings", JSON.stringify(notifications));
       setNotifSuccess("Notification preferences saved successfully");
-      toast.success("Notification preferences saved");
+      toast.success("Notification preferences saved to database");
       setTimeout(() => setNotifSuccess(""), 4000);
     } catch (err) {
-      toast.error("Failed to save notification settings");
+      console.error("[Admin Settings] Failed to save notification settings:", err);
+      toast.error(err.response?.data?.message || "Failed to save notification settings to database");
     } finally {
       setNotifSaving(false);
     }

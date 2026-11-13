@@ -141,24 +141,24 @@ const MyCourses = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-[#E3DCD3] dark:border-white/[0.06]">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Course Center</h1>
-          <p className="text-gray-500 mt-1 text-sm">Create, publish, and manage all your courses in real-time</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#282521] dark:text-[#EDE8E1]">Instructor Curriculum Studio</h1>
+          <p className="text-[#635E56] dark:text-[#A8A196] mt-1 text-xs font-mono">Author, configure, and maintain course offerings across platform catalogs</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
           <button
             onClick={fetchCourses}
-            className="p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-500 transition"
+            className="p-2.5 rounded-xl border border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] transition shadow-xs"
             title="Refresh Courses"
           >
-            <RefreshCw size={18} />
+            <RefreshCw size={17} />
           </button>
           <button
             onClick={() => navigate('/instructor/create-course')}
-            className="flex items-center gap-2 bg-gradient-to-r from-cyan-600 via-indigo-600 to-brand-600 text-white px-5 py-2.5 rounded-xl hover:opacity-90 transition-all shadow-lg shadow-cyan-950/20 font-semibold text-sm"
+            className="flex items-center gap-2 bg-[#5B3E57] hover:bg-[#4A3247] dark:bg-[#D1A7CC] dark:hover:bg-[#C293BC] text-[#FFFEFA] dark:text-[#151413] px-5 py-2.5 rounded-xl font-medium text-xs shadow-sm transition-all"
           >
-            <Plus size={18} />
+            <Plus size={16} />
             Launch Course Studio Matrix
           </button>
         </div>
@@ -171,15 +171,15 @@ const MyCourses = () => {
             initial={{ opacity: 0, height: 0, y: -10 }}
             animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={{ opacity: 0, height: 0, y: -10 }}
-            className="bg-white rounded-3xl p-6 border-2 border-orange-100 shadow-md space-y-5 overflow-hidden"
+            className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl p-6 border border-[#E3DCD3] dark:border-white/[0.06] shadow-sm space-y-5 overflow-hidden"
           >
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-              <div className="flex items-center gap-2 text-orange-600 font-bold text-lg">
-                <Star size={20} />
-                <span>Create & Publish Course</span>
+            <div className="flex items-center justify-between border-b border-[#E3DCD3] dark:border-white/[0.06] pb-4">
+              <div className="flex items-center gap-2 text-[#5B3E57] dark:text-[#D1A7CC] font-bold text-base">
+                <BookOpen size={18} />
+                <span>Create & Publish Course Specification</span>
               </div>
               {createSuccess && (
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 px-3 py-1 rounded-full">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
                   <CheckCircle size={14} /> Created successfully!
                 </span>
               )}
@@ -189,43 +189,43 @@ const MyCourses = () => {
               {/* Title & Category */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    <BookOpen size={13} className="inline mr-1 text-orange-500" /> Course Title *
+                  <label className="block text-xs font-medium text-[#282521] dark:text-[#EDE8E1] mb-1">
+                    <BookOpen size={13} className="inline mr-1 text-[#5B3E57] dark:text-[#D1A7CC]" /> Course Title *
                   </label>
                   <input
                     type="text"
                     value={form.title}
                     onChange={(e) => updateForm("title", e.target.value)}
                     placeholder="e.g. Advanced Java & Spring Boot Masterclass"
-                    className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 text-sm"
+                    className="w-full px-3.5 py-2 border border-[#E3DCD3] dark:border-white/[0.08] bg-[#F5F2EC]/40 dark:bg-[#151413]/60 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#5B3E57]/30 text-xs text-[#282521] dark:text-[#EDE8E1]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    <Tag size={13} className="inline mr-1 text-orange-500" /> Category
+                  <label className="block text-xs font-medium text-[#282521] dark:text-[#EDE8E1] mb-1">
+                    <Tag size={13} className="inline mr-1 text-[#5B3E57] dark:text-[#D1A7CC]" /> Category
                   </label>
                   <select
                     value={form.category}
                     onChange={(e) => updateForm("category", e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 text-sm bg-white"
+                    className="w-full px-3.5 py-2 border border-[#E3DCD3] dark:border-white/[0.08] bg-[#F5F2EC]/40 dark:bg-[#151413]/60 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#5B3E57]/30 text-xs text-[#282521] dark:text-[#EDE8E1]"
                   >
-                    {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  <FileText size={13} className="inline mr-1 text-orange-500" /> Course Description *
+                <label className="block text-xs font-medium text-[#282521] dark:text-[#EDE8E1] mb-1">
+                  <FileText size={13} className="inline mr-1 text-[#5B3E57] dark:text-[#D1A7CC]" /> Course Description *
                 </label>
                 <textarea
                   value={form.description}
                   onChange={(e) => updateForm("description", e.target.value)}
                   placeholder="Describe what students will learn from this course..."
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 text-sm resize-none"
+                  className="w-full px-3.5 py-2 border border-[#E3DCD3] dark:border-white/[0.08] bg-[#F5F2EC]/40 dark:bg-[#151413]/60 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#5B3E57]/30 text-xs text-[#282521] dark:text-[#EDE8E1] resize-none"
                   required
                 />
               </div>
@@ -233,18 +233,18 @@ const MyCourses = () => {
               {/* Level, Price, Language */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Skill Level</label>
+                  <label className="block text-xs font-medium text-[#282521] dark:text-[#EDE8E1] mb-1">Skill Level</label>
                   <select
                     value={form.level}
                     onChange={(e) => updateForm("level", e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 text-sm bg-white"
+                    className="w-full px-3.5 py-2 border border-[#E3DCD3] dark:border-white/[0.08] bg-[#F5F2EC]/40 dark:bg-[#151413]/60 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#5B3E57]/30 text-xs text-[#282521] dark:text-[#EDE8E1]"
                   >
-                    {LEVELS.map(l => <option key={l}>{l}</option>)}
+                    {LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    <DollarSign size={13} className="inline mr-1 text-orange-500" /> Price (₹)
+                  <label className="block text-xs font-medium text-[#282521] dark:text-[#EDE8E1] mb-1">
+                    <DollarSign size={13} className="inline mr-1 text-[#5B3E57] dark:text-[#D1A7CC]" /> Price (₹)
                   </label>
                   <input
                     type="number"
@@ -253,17 +253,17 @@ const MyCourses = () => {
                     value={form.price}
                     onChange={(e) => updateForm("price", e.target.value)}
                     placeholder="1499.99 (0 for Free)"
-                    className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 text-sm"
+                    className="w-full px-3.5 py-2 border border-[#E3DCD3] dark:border-white/[0.08] bg-[#F5F2EC]/40 dark:bg-[#151413]/60 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#5B3E57]/30 text-xs text-[#282521] dark:text-[#EDE8E1]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Language</label>
+                  <label className="block text-xs font-medium text-[#282521] dark:text-[#EDE8E1] mb-1">Language</label>
                   <select
                     value={form.language}
                     onChange={(e) => updateForm("language", e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 text-sm bg-white"
+                    className="w-full px-3.5 py-2 border border-[#E3DCD3] dark:border-white/[0.08] bg-[#F5F2EC]/40 dark:bg-[#151413]/60 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#5B3E57]/30 text-xs text-[#282521] dark:text-[#EDE8E1]"
                   >
-                    {["English", "Hindi", "Telugu", "Tamil", "Kannada"].map(l => <option key={l}>{l}</option>)}
+                    {["English", "Hindi", "Telugu", "Tamil", "Kannada"].map(l => <option key={l} value={l}>{l}</option>)}
                   </select>
                 </div>
               </div>
@@ -273,19 +273,19 @@ const MyCourses = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreateForm(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition"
+                  className="px-4 py-2 border border-[#E3DCD3] dark:border-white/[0.08] text-[#635E56] dark:text-[#A8A196] rounded-xl text-xs hover:bg-[#F5F2EC] dark:hover:bg-white/[0.04] transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-xl text-sm font-semibold transition disabled:opacity-60 shadow-md shadow-orange-100"
+                  className="flex items-center gap-2 bg-[#5B3E57] hover:bg-[#4A3247] dark:bg-[#D1A7CC] dark:hover:bg-[#C293BC] text-[#FFFEFA] dark:text-[#151413] px-6 py-2 rounded-xl text-xs font-medium transition disabled:opacity-60 shadow-sm"
                 >
                   {creating ? (
-                    <><Loader2 size={16} className="animate-spin" /> Publishing...</>
+                    <><Loader2 size={15} className="animate-spin" /> Publishing...</>
                   ) : (
-                    <><Plus size={16} /> Publish Course Now</>
+                    <><Plus size={15} /> Publish Course Now</>
                   )}
                 </button>
               </div>
@@ -296,7 +296,7 @@ const MyCourses = () => {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+        <div className="flex items-center gap-2 bg-rose-500/10 border border-rose-500/20 text-rose-400 px-4 py-3 rounded-xl text-xs font-mono">
           <AlertCircle size={16} />
           {error}
         </div>
@@ -305,7 +305,7 @@ const MyCourses = () => {
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 size={32} className="animate-spin text-orange-500" />
+          <Loader2 size={30} className="animate-spin text-[#5B3E57] dark:text-[#D1A7CC]" />
         </div>
       )}
 
@@ -313,7 +313,7 @@ const MyCourses = () => {
       {!loading && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-bold text-gray-900">Your Published Courses ({courses.length})</h2>
+            <h2 className="text-base font-bold text-[#282521] dark:text-[#EDE8E1]">Your Published Offerings ({courses.length})</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -322,10 +322,10 @@ const MyCourses = () => {
                 key={course.id}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all group"
+                className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl shadow-xs border border-[#E3DCD3] dark:border-white/[0.06] overflow-hidden hover:shadow-md transition-all group"
               >
                 {/* Thumbnail */}
-                <div className="relative h-44 bg-gradient-to-br from-orange-50 to-amber-50">
+                <div className="relative h-44 bg-[#F5F2EC] dark:bg-[#151413]">
                   {course.thumbnail ? (
                     <img
                       src={course.thumbnail}
@@ -334,7 +334,7 @@ const MyCourses = () => {
                     />
                   ) : (
                     <div className="flex items-center justify-center h-full">
-                      <BookOpen size={40} className="text-orange-200" />
+                      <BookOpen size={36} className="text-[#635E56]/40 dark:text-[#A8A196]/40" />
                     </div>
                   )}
                   <span className={`absolute top-3 right-3 text-xs font-semibold px-2 py-1 rounded-full ${statusColor(course.status)}`}>
@@ -344,30 +344,30 @@ const MyCourses = () => {
 
                 {/* Content */}
                 <div className="p-5">
-                  <h3 className="text-base font-bold text-gray-900 mb-1 line-clamp-1">{course.title}</h3>
-                  <p className="text-xs text-gray-500 line-clamp-2 mb-3">{course.description}</p>
+                  <h3 className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1] mb-1 line-clamp-1">{course.title}</h3>
+                  <p className="text-xs text-[#635E56] dark:text-[#A8A196] line-clamp-2 mb-3">{course.description}</p>
 
-                  <div className="flex items-center gap-4 text-xs text-gray-500 mb-4">
+                  <div className="flex items-center gap-4 text-xs text-[#635E56] dark:text-[#A8A196] mb-4 font-mono">
                     <span className="flex items-center gap-1">
                       <Users size={13} /> {course.enrolledCount ?? course.enrolled ?? 0} students
                     </span>
                     {course.rating != null && (
                       <span className="flex items-center gap-1">
-                        <Star size={13} className="text-yellow-400 fill-yellow-400" />
+                        <Star size={13} className="text-amber-500 fill-amber-500" />
                         {Number(course.rating).toFixed(1)}
                       </span>
                     )}
-                    <span className="flex items-center gap-1 font-semibold text-orange-600">
+                    <span className="flex items-center gap-1 font-semibold text-[#5B3E57] dark:text-[#D1A7CC]">
                       <DollarSign size={13} />
                       {course.price ?? 0}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-gray-50">
+                  <div className="flex items-center justify-between pt-3 border-t border-[#E3DCD3] dark:border-white/[0.06]">
                     <div className="flex gap-1">
                       <button
                         onClick={() => navigate(`/instructor/courses/${course.id}/edit`)}
-                        className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition"
+                        className="p-2 text-[#635E56] dark:text-[#A8A196] hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] hover:bg-[#F2ECF1] dark:hover:bg-[#D1A7CC]/15 rounded-lg transition"
                         title="Edit Course"
                       >
                         <Edit size={16} />
@@ -375,7 +375,7 @@ const MyCourses = () => {
                       <button
                         onClick={() => handleDelete(course.id, course.title)}
                         disabled={deletingId === course.id}
-                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-40"
+                        className="p-2 text-[#635E56] dark:text-[#A8A196] hover:text-red-600 hover:bg-red-500/10 rounded-lg transition disabled:opacity-40"
                         title="Delete"
                       >
                         {deletingId === course.id ? (
@@ -386,14 +386,14 @@ const MyCourses = () => {
                       </button>
                       <button
                         onClick={() => navigate(`/instructor/courses/${course.id}/students`)}
-                        className="p-2 text-gray-400 hover:text-[#5B3E57] dark:text-[#D1A7CC] hover:bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 rounded-lg transition"
+                        className="p-2 text-[#635E56] dark:text-[#A8A196] hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] hover:bg-[#F2ECF1] dark:hover:bg-[#D1A7CC]/15 rounded-lg transition"
                         title="View Students"
                       >
                         <Eye size={16} />
                       </button>
                       <button
                         onClick={() => navigate(`/instructor/courses/${course.id}/assignments`)}
-                        className="p-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                        className="p-2 text-[#635E56] dark:text-[#A8A196] hover:text-emerald-600 hover:bg-emerald-500/10 rounded-lg transition"
                         title="Manage Assignments"
                       >
                         <ClipboardList size={16} />
@@ -401,7 +401,7 @@ const MyCourses = () => {
                     </div>
                     <Link
                       to={`/instructor/courses/${course.id}`}
-                      className="text-xs font-semibold text-orange-600 hover:text-orange-700"
+                      className="text-xs font-semibold text-[#5B3E57] dark:text-[#D1A7CC] hover:underline"
                     >
                       View Details →
                     </Link>
@@ -412,15 +412,15 @@ const MyCourses = () => {
 
             {/* Empty State */}
             {courses.length === 0 && (
-              <div className="col-span-full text-center py-16 bg-white rounded-3xl border-2 border-dashed border-gray-200">
-                <BookOpen size={48} className="mx-auto text-orange-300 mb-3" />
-                <h3 className="text-xl font-bold text-gray-900 mb-1">No courses created yet</h3>
-                <p className="text-gray-500 text-sm mb-6">Use the form above to publish your first course in real-time.</p>
+              <div className="col-span-full text-center py-16 bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-dashed border-[#E3DCD3] dark:border-white/[0.08] p-8">
+                <BookOpen size={40} className="mx-auto text-[#635E56]/40 dark:text-[#A8A196]/40 mb-3" />
+                <h3 className="text-base font-bold text-[#282521] dark:text-[#EDE8E1] mb-1">No courses created yet</h3>
+                <p className="text-xs text-[#635E56] dark:text-[#A8A196] mb-6">Launch a course from studio or use the inline authoring tool.</p>
                 <button
                   onClick={() => setShowCreateForm(true)}
-                  className="inline-flex items-center gap-2 bg-orange-500 text-white px-6 py-2.5 rounded-xl hover:bg-orange-600 transition font-semibold text-sm"
+                  className="inline-flex items-center gap-2 bg-[#5B3E57] hover:bg-[#4A3247] dark:bg-[#D1A7CC] dark:hover:bg-[#C293BC] text-[#FFFEFA] dark:text-[#151413] px-5 py-2.5 rounded-xl font-medium text-xs transition"
                 >
-                  <Plus size={18} /> Open Course Creator Form
+                  <Plus size={16} /> Open Course Creator Form
                 </button>
               </div>
             )}

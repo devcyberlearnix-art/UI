@@ -102,16 +102,20 @@ export const CertificateVerification = () => {
       setLoading(true);
       setError('');
       try {
-        const [progressRes, courseRes, certRes] = await Promise.allSettled([
-          courseApi.getCourseProgress?.(courseId),
-          courseApi.getCourseById?.(courseId),
-          courseApi.getCourseCertificate?.(courseId),
-        ]);
+        const promises = [courseApi.getCourseById?.(courseId)];
+        if (user) {
+          promises.push(courseApi.getCourseProgress?.(courseId));
+          promises.push(courseApi.getCourseCertificate?.(courseId));
+        }
 
+        const results = await Promise.allSettled(promises);
         if (!isMounted) return;
 
+        const courseRes = results[0];
+        const progressRes = user ? results[1] : null;
+
         const resolvedCourse =
-          courseRes.status === 'fulfilled'
+          courseRes?.status === 'fulfilled'
             ? courseRes.value?.data || courseRes.value?.course || courseRes.value
             : null;
 
@@ -151,7 +155,7 @@ export const CertificateVerification = () => {
     return () => {
       isMounted = false;
     };
-  }, [courseId]);
+  }, [courseId, user]);
 
   // Calculations
   const calculatedPercentage = simulatedComplete

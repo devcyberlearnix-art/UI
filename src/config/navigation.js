@@ -79,7 +79,7 @@ const adminGroups = [
     ],
   },
   {
-    section: "Website",
+    section: "Website Management",
     items: [
       { path: "/admin/website-management", icon: Globe, label: "CMS Overview" },
       { path: "/admin/website-management/hero", icon: Layout, label: "Hero Section" },

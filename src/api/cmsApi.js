@@ -23,6 +23,14 @@ export const cmsPublicApi = {
   },
 
   /**
+   * Fetch published active hero section configuration from PostgreSQL.
+   */
+  getActiveHero: async () => {
+    const response = await axiosInstance.get('/api/v1/public/landing-page/hero');
+    return response.data;
+  },
+
+  /**
    * Fetch published navigation items.
    * Returns ordered nav links for the public header.
    */
@@ -78,6 +86,24 @@ export const cmsPublicApi = {
    */
   getFooter: async () => {
     const response = await axiosInstance.get('/api/v1/public/footer');
+    return response.data;
+  },
+
+  /**
+   * Fetch published architectural learning paths from PostgreSQL.
+   */
+  getLearningPaths: async () => {
+    const response = await axiosInstance.get('/api/v1/public/learning-paths');
+    return response.data;
+  },
+
+  /**
+   * Fetch published platform FAQs from PostgreSQL.
+   * @param {string} [category] - Optional category filter (e.g. 'SANDBOXES', 'CERTIFICATIONS', 'CURRICULUM', 'PAYMENTS')
+   */
+  getFaqs: async (category) => {
+    const params = category && category !== 'ALL' ? { category } : {};
+    const response = await axiosInstance.get('/api/v1/public/faqs', { params });
     return response.data;
   },
 };
@@ -136,10 +162,101 @@ export const cmsAdminApi = {
     return response.data;
   },
 
-  // ── HERO SECTION ──────────────────────────────────────────────
+  // ── HERO SECTION & CAMPAIGN MANAGEMENT ────────────────────────
 
   /**
-   * Fetch the current hero section configuration (draft).
+   * List all homepage hero configurations (with optional soft-deleted records).
+   * @param {boolean} includeDeleted
+   */
+  listHeroes: async (includeDeleted = false) => {
+    const response = await axiosInstance.get(`/api/v1/admin/landing-page/hero/list?includeDeleted=${includeDeleted}`);
+    return response.data;
+  },
+
+  /**
+   * Fetch a specific hero by ID.
+   * @param {string} id
+   */
+  getHeroById: async (id) => {
+    const response = await axiosInstance.get(`/api/v1/admin/landing-page/hero/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Create a new homepage hero campaign.
+   * @param {Object} data
+   */
+  createHero: async (data) => {
+    const response = await axiosInstance.post('/api/v1/admin/landing-page/hero', data);
+    return response.data;
+  },
+
+  /**
+   * Update an existing homepage hero campaign by ID.
+   * @param {string} id
+   * @param {Object} data
+   */
+  updateHeroById: async (id, data) => {
+    const response = await axiosInstance.put(`/api/v1/admin/landing-page/hero/${id}`, data);
+    return response.data;
+  },
+
+  /**
+   * Fetch preview data for a specific hero configuration.
+   * @param {string} id
+   */
+  previewHero: async (id) => {
+    const response = await axiosInstance.get(`/api/v1/admin/landing-page/hero/${id}/preview`);
+    return response.data;
+  },
+
+  /**
+   * Publish a hero campaign to make it active on the live homepage (MAIN_ADMIN only).
+   * @param {string} id
+   */
+  publishHero: async (id) => {
+    const response = await axiosInstance.post(`/api/v1/admin/landing-page/hero/${id}/publish`);
+    return response.data;
+  },
+
+  /**
+   * Unpublish a hero campaign (MAIN_ADMIN only).
+   * @param {string} id
+   */
+  unpublishHero: async (id) => {
+    const response = await axiosInstance.post(`/api/v1/admin/landing-page/hero/${id}/unpublish`);
+    return response.data;
+  },
+
+  /**
+   * Soft-delete a hero campaign (MAIN_ADMIN only).
+   * @param {string} id
+   */
+  softDeleteHero: async (id) => {
+    const response = await axiosInstance.delete(`/api/v1/admin/landing-page/hero/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Restore a soft-deleted hero campaign (MAIN_ADMIN only).
+   * @param {string} id
+   */
+  restoreHero: async (id) => {
+    const response = await axiosInstance.post(`/api/v1/admin/landing-page/hero/${id}/restore`);
+    return response.data;
+  },
+
+  /**
+   * Fetch audit history for a specific hero configuration.
+   * @param {string} id
+   */
+  getHeroAudit: async (id) => {
+    const response = await axiosInstance.get(`/api/v1/admin/landing-page/hero/${id}/audit`);
+    return response.data;
+  },
+
+  /**
+   * Fetch the current hero section configuration (draft) - backward compatible.
    */
   getHero: async () => {
     const response = await axiosInstance.get('/api/v1/admin/landing-page/hero');
@@ -401,6 +518,73 @@ export const cmsAdminApi = {
 
   deleteMedia: async (id) => {
     const response = await axiosInstance.delete(`/api/v1/admin/media/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Run media orphan cleanup with retention window and dry-run safety.
+   * @param {boolean} [dryRun=true]
+   * @param {number} [retentionHours=24]
+   */
+  cleanupOrphanMedia: async (dryRun = true, retentionHours = 24) => {
+    const response = await axiosInstance.post('/api/v1/admin/media/cleanup', null, {
+      params: { dryRun, retentionHours },
+    });
+    return response.data;
+  },
+
+  // ── LEARNING PATHS (ADMIN) ──────────────────────────────────
+
+  getLearningPaths: async () => {
+    const response = await axiosInstance.get('/api/v1/admin/learning-paths');
+    return response.data;
+  },
+
+  createLearningPath: async (data) => {
+    const response = await axiosInstance.post('/api/v1/admin/learning-paths', data);
+    return response.data;
+  },
+
+  updateLearningPath: async (id, data) => {
+    const response = await axiosInstance.put(`/api/v1/admin/learning-paths/${id}`, data);
+    return response.data;
+  },
+
+  deleteLearningPath: async (id) => {
+    const response = await axiosInstance.delete(`/api/v1/admin/learning-paths/${id}`);
+    return response.data;
+  },
+
+  togglePublishLearningPath: async (id) => {
+    const response = await axiosInstance.patch(`/api/v1/admin/learning-paths/${id}/publish`);
+    return response.data;
+  },
+
+  // ── PLATFORM FAQS (ADMIN) ───────────────────────────────────
+
+  getFaqs: async (category) => {
+    const params = category && category !== 'ALL' ? { category } : {};
+    const response = await axiosInstance.get('/api/v1/admin/faqs', { params });
+    return response.data;
+  },
+
+  createFaq: async (data) => {
+    const response = await axiosInstance.post('/api/v1/admin/faqs', data);
+    return response.data;
+  },
+
+  updateFaq: async (id, data) => {
+    const response = await axiosInstance.put(`/api/v1/admin/faqs/${id}`, data);
+    return response.data;
+  },
+
+  deleteFaq: async (id) => {
+    const response = await axiosInstance.delete(`/api/v1/admin/faqs/${id}`);
+    return response.data;
+  },
+
+  togglePublishFaq: async (id) => {
+    const response = await axiosInstance.patch(`/api/v1/admin/faqs/${id}/publish`);
     return response.data;
   },
 

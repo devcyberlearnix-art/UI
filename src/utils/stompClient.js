@@ -214,23 +214,38 @@ export class StompClient {
 }
 
 /**
- * Creates or retrieves the singleton StompClient instance
+ * Creates or retrieves the singleton StompClient instance for notifications
  */
 let stompInstance = null;
 
 export const getStompClient = () => {
-  // Check if WebSocket telemetry is explicitly enabled
-  const isWsEnabled = import.meta.env?.VITE_WS_ENABLED === 'true';
-  if (!isWsEnabled) {
+  const isWsDisabled = import.meta.env?.VITE_WS_ENABLED === 'false';
+  if (isWsDisabled) {
     return null;
   }
   if (!stompInstance && typeof window !== 'undefined') {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    // Connect through the Spring Cloud API Gateway on 8080 or current host
-    const host = window.location.port === '5173' ? 'localhost:8080' : window.location.host;
+    // Connect through the Spring Cloud API Gateway on 8079 (mapped from container 8080)
+    const host = window.location.port === '5173' ? 'localhost:8079' : window.location.host;
     const wsUrl = `${protocol}//${host}/ws/notifications/websocket`;
     const token = localStorage.getItem('token') || localStorage.getItem('jwt');
     stompInstance = new StompClient(wsUrl, token);
   }
   return stompInstance;
+};
+
+/**
+ * Creates a dedicated StompClient instance for Classroom Discussions
+ * Endpoint: /ws/discussions/websocket (or /ws/discussions) via API Gateway (Port 8079)
+ */
+export const createDiscussionStompClient = (token = null) => {
+  const isWsDisabled = import.meta.env?.VITE_WS_ENABLED === 'false';
+  if (isWsDisabled || typeof window === 'undefined') {
+    return null;
+  }
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const host = window.location.port === '5173' ? 'localhost:8079' : window.location.host;
+  const wsUrl = `${protocol}//${host}/ws/discussions/websocket`;
+  const jwt = token || localStorage.getItem('token') || localStorage.getItem('jwt');
+  return new StompClient(wsUrl, jwt);
 };

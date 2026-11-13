@@ -40,6 +40,7 @@ import { notificationApi } from '../../api/notificationApi';
 import Badge from '../primitives/Badge';
 import Button from '../primitives/Button';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import AsivoAiDrawer from '../../components/ai/AsivoAiDrawer';
 
 // Intentional spring physics configuration per architectural specification
 const SPRING_TRANSITION = {
@@ -53,7 +54,7 @@ const DISTRACTION_FREE_PATTERNS = [
   /\/quiz\//i,
   /\/quiz-runner/i,
   /\/live-stream/i,
-  /\/classroom\//i,
+  /\/classroom/i,
   /\/exam\//i,
 ];
 
@@ -176,6 +177,7 @@ export const AppShell = ({ children }) => {
     // 4. STUDENT RAIL (Default Authenticated Candidate)
     return [
       { label: 'My Learning Hub', href: '/student/dashboard', icon: LayoutDashboard },
+      { label: 'AI Learning Hub', href: '/student/ai-assistant', icon: Sparkles },
       { label: 'My Active Courses', href: '/student/my-learning', icon: BookOpen },
       { label: 'Live Classrooms', href: '/student/live-classes', icon: Radio },
       { label: 'Assignments Desk', href: '/student/assignments', icon: FileText },
@@ -230,6 +232,7 @@ export const AppShell = ({ children }) => {
       reports: 'System Telemetry',
       roles: 'Roles Authority',
       'my-learning': 'My Active Courses',
+      'ai-assistant': 'AI Learning Hub',
       'live-classes': 'Live Classrooms',
       'my-courses': 'Course Architect',
       'create-course': 'Create Curriculum',
@@ -842,6 +845,9 @@ export const AppShell = ({ children }) => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Global Student AI Assistant Drawer */}
+      {userRole === 'student' && <AsivoAiDrawer />}
     </div>
   );
 };

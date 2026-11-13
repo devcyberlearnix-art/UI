@@ -40,7 +40,7 @@ import toast from "react-hot-toast";
 import { courseApi } from "../api/courseApi";
 import { useAuth } from "../context/AuthContext";
 import Portal from "../components/ui/Portal";
-import Navbar from "../layouts/Navbar";
+import HeaderNav from "../design-system/layout/HeaderNav";
 import AdvancedTypeaheadSearch from "../components/search/AdvancedTypeaheadSearch";
 import { resolveCoverImage } from "../design-system/components/CourseCard";
 
@@ -524,10 +524,10 @@ const Courses = () => {
         }
       `}</style>
 
-      <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] text-[#282521] dark:text-[#EDE8E1] selection:bg-[#5B3E57]/20 dark:selection:bg-[#D1A7CC]/30 font-sans antialiased">
-        {isPublicPage && <Navbar />}
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#F5F2EC] dark:bg-[#151413] text-[#282521] dark:text-[#EDE8E1] selection:bg-[#5B3E57]/20 dark:selection:bg-[#D1A7CC]/30 font-sans antialiased">
+        {isPublicPage && <HeaderNav />}
 
-        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pb-16 ${isPublicPage ? 'pt-24 sm:pt-28' : 'pt-4'}`}>
+        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pb-16 ${isPublicPage ? 'pt-4 sm:pt-6' : 'pt-4'}`}>
           {/* ── TOP HERO BANNER: INK & ONYX CURRICULUM ──────── */}
           <div className="relative overflow-hidden rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] p-6 sm:p-8 text-[#282521] dark:text-[#EDE8E1] border border-[#E3DCD3] dark:border-white/[0.06] shadow-card">
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">

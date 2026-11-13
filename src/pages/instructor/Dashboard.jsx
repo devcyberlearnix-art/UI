@@ -132,10 +132,10 @@ const InstructorDashboard = () => {
               <span className="tracking-wider uppercase text-[10px] font-bold">Faculty Leadership Studio</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
-              Welcome back, {user?.firstName || user?.name || 'Faculty Member'}
+              Instructor Studio & Curriculum Management
             </h1>
             <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] max-w-xl leading-relaxed">
-              Manage your engineering course architecture, review candidate progress, and inspect real-time billing performance across distributed classroom clusters.
+              Manage your engineering course architecture, review candidate laboratory submissions, and inspect cohort performance across active curriculum tracks.
             </p>
           </div>
 

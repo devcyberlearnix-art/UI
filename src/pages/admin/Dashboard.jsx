@@ -267,13 +267,13 @@ const Dashboard = () => {
   if (!isAuthenticated) return null;
 
   return (
-    <div className="w-full space-y-8 font-sans selection:bg-[#5B3E57] dark:bg-[#D1A7CC]/30 selection:text-white">
+    <div className="w-full space-y-8 font-sans selection:bg-[#5B3E57]/20 dark:selection:bg-[#D1A7CC]/30">
       {/* ===================== ADMIN COMMAND HEADER ===================== */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={SPRING_TRANSITION}
-        className="rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] p-6 sm:p-8 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.85)] flex flex-col md:flex-row md:items-center justify-between gap-6"
+        className="rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] p-6 sm:p-8 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6"
       >
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EC] dark:bg-[#151413] border border-[#5B3E57]/40 dark:border-[#D1A7CC]/40 text-xs font-semibold text-[#5B3E57] dark:text-[#D1A7CC]">

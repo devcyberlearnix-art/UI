@@ -390,26 +390,28 @@ export const StudentDashboard = () => {
               variant="pewter"
               className="bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 text-[#5B3E57] dark:text-[#D1A7CC] text-[9px] uppercase font-mono tracking-wider font-extrabold px-2 py-0.5 border border-[#D5C0D1] dark:border-[#D1A7CC]/30"
             >
-              ✦ Candidate Learning Studio
+              Academic Learning Studio
             </Badge>
           </div>
 
           <h2 className="text-xl md:text-2xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
-            Welcome back,{' '}
-            {userProfile?.firstName ||
-              (user?.name ? user.name.split(' ')[0] : 'Engineer')}
+            {(userProfile?.firstName?.trim() || user?.name?.trim()?.split(' ')[0] || user?.email?.split('@')[0] || 'Learner')}'s Learning Workspace
           </h2>
 
-          <p className="text-xs text-[#635E56] dark:text-[#A69F94] font-light leading-relaxed">
-            Your distributed learning workspace is synchronized. Pick up where you left off or explore new curriculum tracks.
+          <p className="text-xs text-[#635E56] dark:text-[#A69F94] font-normal leading-relaxed">
+            Your learning progression is synchronized. Pick up where you left off or explore new curriculum tracks.
           </p>
 
-          {/* Streak Counter pill */}
+          {/* Authentic Status Indicator */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAE5DC] dark:bg-[#272523] border border-[#E3DCD3] dark:border-white/[0.06] text-[10px] font-mono text-[#635E56] dark:text-[#A69F94]">
-            <Sparkles className="w-3.5 h-3.5 text-[#5B3E57] dark:text-[#D1A7CC]" />
-            <span className="font-bold text-[#282521] dark:text-[#EDE8E1]">12-Day Engineering Streak</span>
+            <BookOpen className="w-3.5 h-3.5 text-[#5B3E57] dark:text-[#D1A7CC]" />
+            <span className="font-bold text-[#282521] dark:text-[#EDE8E1]">
+              {enrolledCourses.length > 0
+                ? `${enrolledCourses.length} Enrolled Track${enrolledCourses.length > 1 ? 's' : ''}`
+                : 'No active enrollments yet'}
+            </span>
             <span className="opacity-40">•</span>
-            <span>Consistent daily commits</span>
+            <span>{completedCount > 0 ? `${completedCount} Completed` : 'Explore catalog to begin'}</span>
           </div>
         </div>
 
@@ -499,7 +501,7 @@ export const StudentDashboard = () => {
                     <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#282521] dark:text-[#EDE8E1] tracking-tight block">
                       {enrolledCount}
                     </span>
-                    <span className="text-[10px] text-[#756E64] dark:text-[#7A7368] mt-1 block">+2 this quarter</span>
+                    <span className="text-[10px] text-[#756E64] dark:text-[#7A7368] mt-1 block">Active registrations</span>
                   </motion.div>
 
                   {/* Metric 2 */}

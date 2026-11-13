@@ -1,0 +1,1004 @@
+{
+  "journeys": [
+    {
+      "name": "Journey 1.1: Public Homepage Desktop Render",
+      "status": "PASS",
+      "details": "Heading: \"QWERFTGHJICloud-Native Resilience & Event Sagas\" | CTAs Verified"
+    },
+    {
+      "name": "Journey 1.2: Public Homepage Mobile Viewport (390px)",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Journey 1.3: Course Catalog Discovery",
+      "status": "PASS",
+      "details": "Title: \"Explore Industry-Leading Courses\" | Rendered 19 cards"
+    },
+    {
+      "name": "Journey 1.4: Course Details Page with Unified Navigation",
+      "status": "PASS",
+      "details": "Title: \"Java Backend Development: Spring Boot and Microservices\""
+    },
+    {
+      "name": "Journey 1.5: Learner Login Channel",
+      "status": "PASS",
+      "details": "Email & password fields ready"
+    },
+    {
+      "name": "Journey 1.6: Account Registration Channel",
+      "status": "PASS",
+      "details": "Full multi-field form ready"
+    },
+    {
+      "name": "Journey 2.1: Student Dashboard Workspace",
+      "status": "PASS",
+      "details": "Heading: \"student.test's Learning Workspace\""
+    },
+    {
+      "name": "Journey 2.2: Student My Learning Hub",
+      "status": "PASS",
+      "details": "Enrolled track cards rendered"
+    },
+    {
+      "name": "Journey 2.3: Interactive Classroom Stage",
+      "status": "PASS",
+      "details": "Player & curriculum sidebar active"
+    },
+    {
+      "name": "Journey 2.4: Laboratory Tasks Desk",
+      "status": "PASS",
+      "details": "Submission channels mounted"
+    },
+    {
+      "name": "Journey 2.5: Timed Quiz Knowledge Check",
+      "status": "PASS",
+      "details": "Questions flow active"
+    },
+    {
+      "name": "Journey 2.6: Student Credentials & Profile",
+      "status": "PASS",
+      "details": "Account details rendered"
+    },
+    {
+      "name": "Journey 3.1: Instructor Teaching Studio Dashboard",
+      "status": "PASS",
+      "details": "Title: \"Instructor Studio & Curriculum Management\""
+    },
+    {
+      "name": "Journey 3.2: Multi-Step Course Authoring Studio",
+      "status": "PASS",
+      "details": "Course metadata inputs mounted"
+    },
+    {
+      "name": "Journey 3.3: Curriculum Section Editor",
+      "status": "PASS",
+      "details": "Curriculum management interface ready"
+    },
+    {
+      "name": "Journey 3.4: Faculty Course Portfolio",
+      "status": "PASS",
+      "details": "Course status matrix rendered"
+    },
+    {
+      "name": "Journey 3.5: Cohort Engagement & Revenue Analytics",
+      "status": "PASS",
+      "details": "Charts active"
+    },
+    {
+      "name": "Journey 4.1: Admin Command Center Overview",
+      "status": "PASS",
+      "details": "Title: \"Command Center Overview\""
+    },
+    {
+      "name": "Journey 4.2: IAM User Directory Governance",
+      "status": "PASS",
+      "details": "Directory rows rendered"
+    },
+    {
+      "name": "Journey 4.3: Global Curriculum Moderation",
+      "status": "PASS",
+      "details": "Course moderation table active"
+    },
+    {
+      "name": "Journey 4.4: Faculty Application Review Desk",
+      "status": "PASS",
+      "details": "Applicant reviews loaded"
+    },
+    {
+      "name": "Journey 4.5: Enterprise Revenue & Operational Telemetry",
+      "status": "PASS",
+      "details": "Telemetry charts active"
+    },
+    {
+      "name": "Journey 4.6: Promotional Banner Management",
+      "status": "PASS",
+      "details": "Banners grid & upload dropzones ready"
+    },
+    {
+      "name": "Journey 4.7: Platform Governance Settings",
+      "status": "PASS",
+      "details": "Toggles & security controls mounted"
+    },
+    {
+      "name": "Responsive: Mobile Mini (375px) on /",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Mobile Mini (375px) on /courses",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Mobile Mini (375px) on /login",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Mobile Standard (390px) on /",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Mobile Standard (390px) on /courses",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Mobile Standard (390px) on /login",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Tablet Portrait (768px) on /",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Tablet Portrait (768px) on /courses",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Tablet Portrait (768px) on /login",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Tablet Landscape / Small Laptop (1024px) on /",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Tablet Landscape / Small Laptop (1024px) on /courses",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Tablet Landscape / Small Laptop (1024px) on /login",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Desktop Standard (1280px) on /",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Desktop Standard (1280px) on /courses",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Desktop Standard (1280px) on /login",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Desktop Wide (1440px) on /",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Desktop Wide (1440px) on /courses",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Desktop Wide (1440px) on /login",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Full HD / Large Screen (1920px) on /",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Full HD / Large Screen (1920px) on /courses",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    },
+    {
+      "name": "Responsive: Full HD / Large Screen (1920px) on /login",
+      "status": "PASS",
+      "details": "Zero horizontal overflow"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "public_desktop_homepage.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_desktop_homepage.png"
+    },
+    {
+      "name": "public_mobile_homepage.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_mobile_homepage.png"
+    },
+    {
+      "name": "public_desktop_courses_catalog.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_desktop_courses_catalog.png"
+    },
+    {
+      "name": "public_mobile_courses_catalog.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_mobile_courses_catalog.png"
+    },
+    {
+      "name": "public_desktop_course_details.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_desktop_course_details.png"
+    },
+    {
+      "name": "public_mobile_course_details.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_mobile_course_details.png"
+    },
+    {
+      "name": "public_desktop_login.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_desktop_login.png"
+    },
+    {
+      "name": "public_mobile_login.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_mobile_login.png"
+    },
+    {
+      "name": "public_desktop_registration.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\public_desktop_registration.png"
+    },
+    {
+      "name": "student_desktop_dashboard.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_desktop_dashboard.png"
+    },
+    {
+      "name": "student_mobile_dashboard.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_mobile_dashboard.png"
+    },
+    {
+      "name": "student_desktop_mylearning.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_desktop_mylearning.png"
+    },
+    {
+      "name": "student_desktop_classroom.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_desktop_classroom.png"
+    },
+    {
+      "name": "student_mobile_classroom.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_mobile_classroom.png"
+    },
+    {
+      "name": "student_desktop_assignments.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_desktop_assignments.png"
+    },
+    {
+      "name": "student_desktop_quiz.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_desktop_quiz.png"
+    },
+    {
+      "name": "student_desktop_profile.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\student_desktop_profile.png"
+    },
+    {
+      "name": "instructor_desktop_dashboard.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\instructor_desktop_dashboard.png"
+    },
+    {
+      "name": "instructor_mobile_dashboard.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\instructor_mobile_dashboard.png"
+    },
+    {
+      "name": "instructor_desktop_create_course.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\instructor_desktop_create_course.png"
+    },
+    {
+      "name": "instructor_desktop_edit_course.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\instructor_desktop_edit_course.png"
+    },
+    {
+      "name": "instructor_desktop_mycourses.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\instructor_desktop_mycourses.png"
+    },
+    {
+      "name": "instructor_desktop_analytics.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\instructor_desktop_analytics.png"
+    },
+    {
+      "name": "admin_desktop_dashboard.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_desktop_dashboard.png"
+    },
+    {
+      "name": "admin_mobile_dashboard.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_mobile_dashboard.png"
+    },
+    {
+      "name": "admin_desktop_users.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_desktop_users.png"
+    },
+    {
+      "name": "admin_desktop_courses.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_desktop_courses.png"
+    },
+    {
+      "name": "admin_desktop_instructor_applications.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_desktop_instructor_applications.png"
+    },
+    {
+      "name": "admin_desktop_analytics.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_desktop_analytics.png"
+    },
+    {
+      "name": "admin_desktop_banners.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_desktop_banners.png"
+    },
+    {
+      "name": "admin_desktop_settings.png",
+      "path": "C:\\Users\\SHIVASAI\\OneDrive\\Desktop\\FD_LMS\\UI\\artifacts\\asivo-production-verification\\admin_desktop_settings.png"
+    }
+  ],
+  "viewports": [],
+  "consoleErrors": [
+    {
+      "url": "http://localhost:5173/courses",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "url": "http://localhost:5173/courses",
+      "text": "[API Response Error] AxiosError: Request failed with status code 400\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/courses",
+      "text": "[API] Error details: {status: 400, message: Exception [EclipseLink-4002] (Eclipse Persistence …ESCE(view_count, ?) * ?)) DESC LIMIT ? OFFSET ?\"), path: /api/v1/courses/list}"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 33 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 33 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 33 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 26 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 26 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 26 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 21 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 21 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 21 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 28 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 28 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 28 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 12 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 12 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 12 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 33 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 33 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 33 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 26 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 26 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 26 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 21 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 21 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 21 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 28 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 28 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 28 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 12 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 12 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/courses/16",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s 12 \n    at div\n    at div\n    at MotionComponent (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:277:40)\n    at PresenceChild (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7102:24)\n    at AnimatePresence (http://localhost:5173/node_modules/.vite/deps/framer-motion.js?v=400bdf02:7168:26)\n    at div\n    at main\n    at div\n    at CourseDetail (http://localhost:5173/src/pages/CourseDetail.jsx?t=1794537148367:64:24)\n    at RenderedRoute (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4131:5)\n    at Routes (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4601:5)\n    at Suspense\n    at ExperienceProvider (http://localhost:5173/src/core/experience/ExperienceProvider.jsx:26:38)\n    at OrderProvider (http://localhost:5173/src/context/OrderContext.jsx:26:33)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)\n    at App (http://localhost:5173/src/App.jsx?t=1794539265292:241:29)\n    at AuthProvider (http://localhost:5173/src/context/AuthContext.jsx:75:32)\n    at ThemeProvider (http://localhost:5173/src/context/ThemeContext.jsx:21:33)\n    at Router (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:4544:15)\n    at BrowserRouter (http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=400bdf02:5290:5)\n    at QueryClientProvider (http://localhost:5173/node_modules/.vite/deps/@tanstack_react-query.js?v=400bdf02:26:30)\n    at ErrorBoundary (http://localhost:5173/src/components/ErrorBoundary.jsx:7:5)"
+    },
+    {
+      "url": "http://localhost:5173/student/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/my-learning",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/my-learning",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API] Error details: {status: 403, message: Access denied: insufficient permissions, path: /api/v1/assignments/course/16/published}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API Response Error] AxiosError: Request failed with status code 409\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API] Error details: {status: 409, message: Student is not enrolled in this course, path: /api/v1/courses/16/content}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API] Error details: {status: 403, message: Access denied: insufficient permissions, path: /api/v1/assignments/course/16/published}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API Response Error] AxiosError: Request failed with status code 409\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API] Error details: {status: 409, message: Student is not enrolled in this course, path: /api/v1/courses/16/content}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API] Error details: {status: 403, message: Access denied: insufficient permissions, path: /api/v1/assignments/course/16}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "[API] Error details: {status: 403, message: Access denied: insufficient permissions, path: /api/v1/assignments/course/16}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/classroom",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/assignments",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/assignments",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "[API Response Error] AxiosError: Request failed with status code 400\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "[API] Error details: {status: 400, message: Student is not enrolled in this course, path: /api/v1/quizzes/1/attempts}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "[API Response Error] AxiosError: Request failed with status code 400\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "[API] Error details: {status: 400, message: Student is not enrolled in this course, path: /api/v1/quizzes/1/attempts}"
+    },
+    {
+      "url": "http://localhost:5173/student/courses/16/quiz/1",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/profile",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/student/profile",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/cart}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders/my-orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API Response Error] AxiosError: Request failed with status code 500\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API] Error details: {status: 500, message: An unexpected internal server error occurred. Please contact support if the issue persists., path: /api/v1/instructors/654b136a-6b20-41f6-8e64-f31ed9984f24/earnings}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API Response Error] AxiosError: Request failed with status code 500\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/dashboard",
+      "text": "[API] Error details: {status: 500, message: An unexpected internal server error occurred. Please contact support if the issue persists., path: /api/v1/instructors/654b136a-6b20-41f6-8e64-f31ed9984f24/earnings}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders/my-orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/cart}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/create-course",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders/my-orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/cart}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/edit-course/16",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/cart}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders/my-orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/my-courses",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/cart}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders/my-orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API Response Error] AxiosError: Request failed with status code 403\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API] Error details: {status: 403, message: Insufficient permissions, path: /api/v1/orders}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API Response Error] AxiosError: Request failed with status code 500\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API] Error details: {status: 500, message: An unexpected internal server error occurred. Please contact support if the issue persists., path: /api/v1/instructors/654b136a-6b20-41f6-8e64-f31ed9984f24/earnings}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API Response Error] AxiosError: Request failed with status code 500\n    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1523:12)\n    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=400bdf02:1977:7)"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "[API] Error details: {status: 500, message: An unexpected internal server error occurred. Please contact support if the issue persists., path: /api/v1/instructors/654b136a-6b20-41f6-8e64-f31ed9984f24/earnings}"
+    },
+    {
+      "url": "http://localhost:5173/instructor/analytics",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/dashboard",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/users",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/users",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/courses",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/courses",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/courses",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/instructor-applications",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/instructor-applications",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/instructor-applications",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/analytics",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/analytics",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/analytics",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/banners",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/banners",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/banners",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/settings",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/settings",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "url": "http://localhost:5173/admin/settings",
+      "text": "WebSocket connection to 'ws://localhost:8079/ws/notifications/websocket' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    }
+  ],
+  "overflows": [],
+  "summary": {
+    "total": 45,
+    "passed": 45,
+    "failed": 0
+  }
+}

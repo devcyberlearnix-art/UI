@@ -81,6 +81,31 @@ const Courses = () => {
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
+  const fetchCourses = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await adminApi.getCourses({ page: 0, size: 50 });
+      const list = res?.courses || res?.data?.courses || res?.data || res || [];
+      setCourses(Array.isArray(list) ? list : (list?.content || []));
+    } catch (err) {
+      console.warn("[AdminCourses] Failed to fetch courses from adminApi, trying fallback...", err);
+      try {
+        const fallbackRes = await courseApi.getCourseList({ page: 0, size: 50 });
+        const fallbackList = fallbackRes?.data?.courses || fallbackRes?.courses || fallbackRes?.data || [];
+        setCourses(Array.isArray(fallbackList) ? fallbackList : []);
+      } catch (err2) {
+        setError(err.message || "Failed to load courses");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
   // Admin Create Course Modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -133,194 +158,7 @@ const Courses = () => {
       // Call PATCH /api/v1/courses/{courseId} API
       await courseApi.patchCourse(patchingCourseId, patchData);
 
-      // Update real-time local storage array `lms_custom_courses`
-      const localCourses = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-      const updatedList = localCourses.map(c => {
-        if (String(c.id) === String(patchingCourseId) || String(c._id) === String(patchingCourseId)) {
-          return { ...c, ...patchData };
-        }
-        return c;
-      });
-      localStorage.setItem("lms_custom_courses", JSON.stringify(updatedList));
-
-      // Update React state
-      setCourses(prev => prev.map(c => {
-        if (String(c.id) === String(patchingCourseId)) {
-          return { ...c, ...patchData };
-        }
-        return c;
-      }));
-
-      setShowPatchModal(false);
-      toast.success(`Partial Update (PATCH /api/v1/courses/${patchingCourseId}) Successful! New Price: ₹${patchData.price}`);
-    } catch (err) {
-      toast.error(err.message || "Failed partial update");
-    } finally {
-      setPatching(false);
-    }
-  };
-
-  const hasPermission = (permission) => {
-    return isSuperAdmin || permissions.includes(permission);
-  };
-
-  const fetchCourses = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      let apiCourses = [];
-      try {
-        const response = await adminApi.getCourses();
-        let courseData = response?.data || response || [];
-        if (!Array.isArray(courseData)) {
-          if (Array.isArray(courseData.courses)) courseData = courseData.courses;
-          else if (Array.isArray(courseData.items)) courseData = courseData.items;
-          else if (Array.isArray(courseData.content)) courseData = courseData.content;
-          else if (Array.isArray(courseData.data)) courseData = courseData.data;
-          else if (typeof courseData === 'object' && courseData !== null && (courseData.id || courseData.title || courseData._id)) courseData = [courseData];
-          else courseData = [];
-        }
-        apiCourses = courseData;
-      } catch (e) {
-        console.warn("[Admin Courses] API getCourses failed, using local storage cache");
-      }
-
-      const localCourses = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-
-      const map = new Map();
-      localCourses.forEach(c => map.set(c.id || c.title, c));
-      apiCourses.forEach(c => {
-        const key = c.id || c._id || c.title;
-        if (!map.has(key)) map.set(key, c);
-      });
-
-      const allCourses = Array.from(map.values());
-      const transformedCourses = allCourses.map(course => ({
-        id: course.id || course._id || course.courseId || `course_${Math.random()}`,
-        title: course.title || course.name || course.courseName || 'Untitled Course',
-        description: course.description || '',
-        instructor: course.instructorName || course.instructor || course.instructorId || 'Instructor',
-        price: course.price || course.cost || 0,
-        status: String(course.status || course.approvalStatus || 'approved').toLowerCase(),
-        students: course.students || course.enrolledCount || 0,
-        category: course.category || course.subject || 'General',
-        level: course.level || 'Beginner',
-        language: course.language || 'English',
-        createdAt: course.createdAt || course.createdDate || new Date().toLocaleDateString()
-      }));
-
-      setCourses(transformedCourses);
-    } catch (err) {
-      console.error('[Courses] Error fetching courses:', err);
-      setCourses([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCourses();
-  }, []);
-
-  const handleAdminCreateCourse = async (e) => {
-    e.preventDefault();
-    if (!createForm.title.trim()) return toast.error("Course title is required");
-    if (!createForm.description.trim()) return toast.error("Description is required");
-
-    setCreating(true);
-    try {
-      const newId = "course_" + Date.now();
-      const payload = {
-        id: newId,
-        title: createForm.title.trim(),
-        description: createForm.description.trim(),
-        category: createForm.category,
-        level: createForm.level,
-        price: parseFloat(createForm.price) || 0,
-        language: createForm.language,
-        status: "approved",
-        createdAt: new Date().toLocaleDateString(),
-        instructorName: user?.name || user?.firstName || "Admin",
-      };
-
-      try {
-        await instructorApi.createCourse(user?.id || "admin", payload);
-      } catch (err) {
-        console.warn("[Admin] API createCourse mock fallback");
-      }
-
-      // Persist in real-time local storage cache
-      const existing = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-      const updatedList = [payload, ...existing.filter(c => c.id !== newId)];
-      localStorage.setItem("lms_custom_courses", JSON.stringify(updatedList));
-
-      // Update state immediately
-      setCourses(prev => [payload, ...prev]);
-      setShowCreateModal(false);
-      setCreateForm({
-        title: "",
-        description: "",
-        category: "Development",
-        level: "Beginner",
-        price: "",
-        language: "English",
-      });
-      toast.success("Course created and published successfully!");
-    } catch (err) {
-      toast.error(err.message || "Failed to create course");
-    } finally {
-      setCreating(false);
-    }
-  };
-
-  const handleOpenEdit = (course) => {
-    setEditingCourseId(course.id);
-    setEditForm({
-      title: course.title || "",
-      description: course.description || "",
-      category: course.category || "Development",
-      level: course.level || "Beginner",
-      price: course.price != null ? String(course.price) : "",
-      language: course.language || "English",
-    });
-    setShowEditModal(true);
-  };
-
-  const handleAdminUpdateCourse = async (e) => {
-    e.preventDefault();
-    if (!editForm.title.trim()) return toast.error("Course title is required");
-
-    setUpdating(true);
-    try {
-      const payload = {
-        title: editForm.title.trim(),
-        description: editForm.description.trim(),
-        category: editForm.category,
-        level: editForm.level,
-        price: parseFloat(editForm.price) || 0,
-        language: editForm.language,
-      };
-
-      // Call PUT /api/v1/courses/:courseId
-      try {
-        await courseApi.updateCourse(editingCourseId, payload);
-      } catch (err) {
-        try {
-          await adminApi.updateCourse(editingCourseId, payload);
-        } catch (e) {
-          console.warn("[Admin Courses] PUT API updateCourse failed, updating locally");
-        }
-      }
-
-      // Update real-time local storage array `lms_custom_courses`
-      const localCourses = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-      const updatedList = localCourses.map(c => {
-        if (String(c.id) === String(editingCourseId) || String(c._id) === String(editingCourseId)) {
-          return { ...c, ...payload };
-        }
-        return c;
-      });
-      localStorage.setItem("lms_custom_courses", JSON.stringify(updatedList));
+      // Updated in PostgreSQL
 
       // Update React state
       setCourses(prev => prev.map(c => {
@@ -344,15 +182,7 @@ const Courses = () => {
       // Call PATCH /api/v1/courses/:courseId/status API
       await courseApi.updateCourseStatus(courseId, newStatus);
 
-      // Update real-time local storage array `lms_custom_courses`
-      const localCourses = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-      const updatedList = localCourses.map(c => {
-        if (String(c.id) === String(courseId) || String(c._id) === String(courseId)) {
-          return { ...c, status: newStatus };
-        }
-        return c;
-      });
-      localStorage.setItem("lms_custom_courses", JSON.stringify(updatedList));
+      // Updated in PostgreSQL
 
       // Update React state
       setCourses(prev => prev.map(c => {
@@ -403,9 +233,7 @@ const Courses = () => {
     try {
       try { await adminApi.deleteCourse(id); } catch (e) { }
 
-      const localList = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-      const filtered = localList.filter(c => String(c.id) !== String(id));
-      localStorage.setItem("lms_custom_courses", JSON.stringify(filtered));
+      // Deleted in PostgreSQL
 
       setCourses(courses.filter(course => course.id !== id));
       toast.success('Course deleted successfully');

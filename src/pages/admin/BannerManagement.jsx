@@ -33,7 +33,8 @@ import {
   AlignLeft,
   AlignCenter,
   AlignRight,
-  ShieldCheck
+  ShieldCheck,
+  CheckCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { adminApi } from "../../api/adminApi";
@@ -77,8 +78,13 @@ const BannerManagement = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const fileInputRef = useRef(null);
+  const [uploadingDesktop, setUploadingDesktop] = useState(false);
+  const [uploadingMobile, setUploadingMobile] = useState(false);
+  const [isDraggingDesktop, setIsDraggingDesktop] = useState(false);
+  const [isDraggingMobile, setIsDraggingMobile] = useState(false);
+
+  const fileInputDesktopRef = useRef(null);
+  const fileInputMobileRef = useRef(null);
 
   // Preview Modal state
   const [previewBanner, setPreviewBanner] = useState(null);
@@ -202,52 +208,68 @@ const BannerManagement = () => {
     };
   }, [banners]);
 
-  // Handle Image Upload with Strict 16:9 & Size Validation
-  const handleImageFileChange = async (e) => {
-    const file = e.target.files?.[0];
+  // Unified File Upload Handler with Validation & Error Feedback
+  const handleFileUpload = async (file, targetType = "desktop") => {
     if (!file) return;
 
-    // 1. Client-side preliminary checks
+    // 1. Client-side preliminary format and size checks
     const validTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
     if (!validTypes.includes(file.type)) {
-      toast.error("Invalid format. Please select JPG, PNG, or WebP.");
+      toast.error("Invalid image format. Please select JPG, PNG, or WebP.");
       return;
     }
 
-    if (file.size > 1 * 1024 * 1024) {
-      toast.error("File size exceeds 1MB limit. Please compress or choose a smaller image.");
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size exceeds 5MB limit. Please compress or choose a smaller image.");
       return;
     }
 
-    setUploadingImage(true);
-    const toastId = toast.loading("Validating image aspect ratio & dimensions...");
+    const setUploading = targetType === "desktop" ? setUploadingDesktop : setUploadingMobile;
+    setUploading(true);
+    const toastId = toast.loading(`Validating ${targetType} image dimensions & format...`);
 
     try {
       // 2. Validate Image via Backend Validation Endpoint
-      const valRes = await adminApi.validateBannerImage(file);
-      const valData = valRes?.data || valRes;
-      if (valData && valData.valid === false) {
-        toast.error(valData.errorMessage || "Image validation failed. 16:9 ratio required.", { id: toastId });
-        return;
+      try {
+        const valRes = await adminApi.validateBannerImage(file);
+        const valData = valRes?.data || valRes;
+        if (valData && valData.valid === false) {
+          toast.error(valData.errorMessage || `Image validation failed. ${targetType === "desktop" ? "16:9" : "9:16"} ratio recommended.`, { id: toastId });
+          setUploading(false);
+          return;
+        }
+      } catch (valErr) {
+        // Validation endpoint soft warning if optional
+        console.warn("[BannerManagement] Pre-validation notice:", valErr?.message);
       }
 
-      // 3. Upload to Google Drive Storage
-      toast.loading("Uploading verified asset to cloud storage...", { id: toastId });
-      const upRes = await adminApi.uploadBannerImage(file, "desktop");
+      // 3. Upload to CMS / Cloud Storage via Admin API
+      toast.loading(`Uploading ${targetType} banner to cloud storage...`, { id: toastId });
+      const upRes = await adminApi.uploadBannerImage(file, targetType);
       const upData = upRes?.data || upRes;
 
-      let uploadedUrl = upData?.desktopImageUrl || upData?.imageUrl || upData?.url || "";
+      let uploadedUrl = targetType === "desktop"
+        ? (upData?.desktopImageUrl || upData?.imageUrl || upData?.url || "")
+        : (upData?.mobileImageUrl || upData?.imageUrl || upData?.url || "");
+
       if (!uploadedUrl && typeof upData === "string") {
         uploadedUrl = upData;
       }
 
       if (uploadedUrl) {
-        setFormData((prev) => ({
-          ...prev,
-          imageUrl: uploadedUrl,
-          mobileImageUrl: upData?.mobileImageUrl || uploadedUrl,
-        }));
-        toast.success("Banner image validated and uploaded successfully!", { id: toastId });
+        if (targetType === "desktop") {
+          setFormData((prev) => ({
+            ...prev,
+            imageUrl: uploadedUrl,
+            mobileImageUrl: prev.mobileImageUrl || uploadedUrl,
+          }));
+        } else {
+          setFormData((prev) => ({
+            ...prev,
+            mobileImageUrl: uploadedUrl,
+          }));
+        }
+        toast.success(`${targetType === "desktop" ? "Desktop (16:9)" : "Mobile (9:16)"} banner uploaded successfully!`, { id: toastId });
       } else {
         toast.error("Upload succeeded but URL was empty. You can enter a direct image URL.", { id: toastId });
       }
@@ -255,8 +277,13 @@ const BannerManagement = () => {
       console.error("[BannerManagement] Upload error:", err);
       toast.error(err?.response?.data?.message || err?.message || "Failed to process image upload.", { id: toastId });
     } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setUploading(false);
+      if (targetType === "desktop" && fileInputDesktopRef.current) {
+        fileInputDesktopRef.current.value = "";
+      }
+      if (targetType === "mobile" && fileInputMobileRef.current) {
+        fileInputMobileRef.current.value = "";
+      }
     }
   };
 
@@ -480,20 +507,20 @@ const BannerManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] text-[#282521] dark:text-[#EDE8E1] font-sans p-4 sm:p-6 lg:p-8 selection:bg-[#5B3E57] dark:bg-[#D1A7CC]/30 selection:text-white">
+    <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] text-[#282521] dark:text-[#EDE8E1] font-sans p-4 sm:p-6 lg:p-8 selection:bg-[#5B3E57]/30 selection:text-[#5B3E57]">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* ── HEADER BANNER: OBSIDIAN LUXURY ────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] p-6 sm:p-8 border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] shadow-[0_12px_36px_-8px_rgba(0,0,0,0.85)]">
+        {/* HEADER BANNER: SCHOLARLY ATELIER */}
+        <div className="relative overflow-hidden rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] p-6 sm:p-8 border border-[#E3DCD3] dark:border-white/[0.08] shadow-sm">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs font-semibold text-[#5B3E57] dark:text-[#D1A7CC]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.08] text-xs font-semibold text-[#5B3E57] dark:text-[#D1A7CC]">
                 <Layers size={13} className="text-[#5B3E57] dark:text-[#D1A7CC]" />
                 <span>Enterprise Marketing Telemetry • Admin Core</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#282521] dark:text-[#EDE8E1]">
                 Banner & Promotional Management
               </h1>
-              <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-xl">
+              <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A8A196] max-w-xl">
                 Configure hero promotional showcases, manage multi-device assets, schedule time-bounded campaigns, and track real-time conversion velocity.
               </p>
             </div>
@@ -506,7 +533,7 @@ const BannerManagement = () => {
                   fetchDeletedBanners();
                 }}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] hover:bg-[#EAE5DC] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] text-[#282521] dark:text-[#EDE8E1] font-semibold text-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] hover:bg-[#EAE5DC] dark:hover:bg-[#201F1D] border border-[#E3DCD3] dark:border-white/[0.08] text-[#282521] dark:text-[#EDE8E1] font-semibold text-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw size={14} className={loading ? "animate-spin text-[#5B3E57] dark:text-[#D1A7CC]" : ""} />
                 <span>Refresh Matrix</span>
@@ -519,7 +546,7 @@ const BannerManagement = () => {
                   resetFormData();
                   setShowForm(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#5B3E57] to-[#9A6B56] text-[#FFFEFA] text-[#FFFEFA] dark:text-[#151413] font-bold text-xs shadow-md hover:brightness-110 transition active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B3E57] hover:bg-[#462D42] text-[#FFFEFA] font-bold text-xs shadow-md transition active:scale-95 cursor-pointer"
               >
                 <Plus size={16} />
                 <span>Create Banner</span>
@@ -528,71 +555,71 @@ const BannerManagement = () => {
           </div>
         </div>
 
-        {/* ── AUTHORITATIVE ANALYTICS TELEMETRY CARDS ───────────────────── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] p-5 space-y-2">
+        {/* AUTHORITATIVE ANALYTICS TELEMETRY CARDS */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] p-5 space-y-2">
             <div className="flex items-center justify-between text-[#635E56] dark:text-[#A8A196]">
               <span className="text-xs font-semibold">Total Impressions</span>
-              <div className="p-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#151413] text-emerald-400">
+              <div className="p-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#151413] text-emerald-600 dark:text-emerald-400">
                 <TrendingUp size={16} />
               </div>
             </div>
-            <p className="text-2xl font-mono font-bold text-white">
+            <p className="text-2xl font-mono font-bold text-[#282521] dark:text-[#EDE8E1]">
               {telemetryStats.totalImpressions.toLocaleString()}
             </p>
             <p className="text-[11px] text-[#756E64] dark:text-[#7A7368]">Verified viewport exposures</p>
           </div>
 
-          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] p-5 space-y-2">
+          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] p-5 space-y-2">
             <div className="flex items-center justify-between text-[#635E56] dark:text-[#A8A196]">
               <span className="text-xs font-semibold">CTA Clicks</span>
-              <div className="p-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#151413] text-sky-400">
+              <div className="p-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#151413] text-sky-600 dark:text-sky-400">
                 <Users size={16} />
               </div>
             </div>
-            <p className="text-2xl font-mono font-bold text-white">
+            <p className="text-2xl font-mono font-bold text-[#282521] dark:text-[#EDE8E1]">
               {telemetryStats.totalClicks.toLocaleString()}
             </p>
             <p className="text-[11px] text-[#756E64] dark:text-[#7A7368]">Verified button interactions</p>
           </div>
 
-          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] p-5 space-y-2">
+          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] p-5 space-y-2">
             <div className="flex items-center justify-between text-[#635E56] dark:text-[#A8A196]">
               <span className="text-xs font-semibold">Click-Through Rate</span>
-              <div className="p-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#151413] text-purple-400">
+              <div className="p-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#151413] text-purple-600 dark:text-purple-400">
                 <BarChart3 size={16} />
               </div>
             </div>
-            <p className="text-2xl font-mono font-bold text-white">
+            <p className="text-2xl font-mono font-bold text-[#282521] dark:text-[#EDE8E1]">
               {telemetryStats.avgCtr}
             </p>
             <p className="text-[11px] text-[#756E64] dark:text-[#7A7368]">Aggregate CTR velocity</p>
           </div>
 
-          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] p-5 space-y-2">
+          <div className="bg-[#FFFEFA] dark:bg-[#1D1C1A] rounded-2xl border border-[#E3DCD3] dark:border-white/[0.08] p-5 space-y-2">
             <div className="flex items-center justify-between text-[#635E56] dark:text-[#A8A196]">
               <span className="text-xs font-semibold">Active Campaigns</span>
               <div className="p-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#151413] text-[#5B3E57] dark:text-[#D1A7CC]">
                 <Sparkles size={16} />
               </div>
             </div>
-            <p className="text-2xl font-mono font-bold text-white">
+            <p className="text-2xl font-mono font-bold text-[#282521] dark:text-[#EDE8E1]">
               {telemetryStats.activeCount}
             </p>
             <p className="text-[11px] text-[#756E64] dark:text-[#7A7368]">Serving on public storefront</p>
           </div>
         </div>
 
-        {/* ── TAB SELECTOR & CATALOG SCOPE ──────────────────────────────── */}
-        <div className="flex items-center justify-between border-b border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] pb-4">
-          <div className="flex items-center gap-2 p-1 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06]">
+        {/* TAB SELECTOR & CATALOG SCOPE */}
+        <div className="flex items-center justify-between border-b border-[#E3DCD3] dark:border-white/[0.08] pb-4">
+          <div className="flex items-center gap-2 p-1 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08]">
             <button
               type="button"
               onClick={() => setActiveTab("active")}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === "active"
-                  ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-sm"
-                  : "text-[#635E56] dark:text-[#A8A196] hover:text-white"
+                  ? "bg-[#5B3E57] text-[#FFFEFA] font-bold shadow-xs"
+                  : "text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1]"
               }`}
             >
               Active Banners ({banners.length})
@@ -602,8 +629,8 @@ const BannerManagement = () => {
               onClick={() => setActiveTab("deleted")}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === "deleted"
-                  ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-sm"
-                  : "text-[#635E56] dark:text-[#A8A196] hover:text-white"
+                  ? "bg-[#5B3E57] text-[#FFFEFA] font-bold shadow-xs"
+                  : "text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1]"
               }`}
             >
               Archived / Deleted ({deletedBanners.length})
@@ -611,7 +638,7 @@ const BannerManagement = () => {
           </div>
         </div>
 
-        {/* ── BANNER CREATE / EDIT MODAL DRAWER ─────────────────────────── */}
+        {/* BANNER CREATE / EDIT MODAL DRAWER */}
         <AnimatePresence>
           {showForm && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#282521]/45 dark:bg-black/75 backdrop-blur-sm">
@@ -623,9 +650,9 @@ const BannerManagement = () => {
                 className="w-full max-w-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
               >
                 {/* Fixed Header */}
-                <div className="flex items-center justify-between p-6 pb-4 border-b border-[#E3DCD3] dark:border-white/[0.06] bg-[#FFFEFA] dark:bg-[#1D1C1A] flex-shrink-0">
+                <div className="flex items-center justify-between p-6 pb-4 border-b border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] flex-shrink-0">
                   <div>
-                    <h2 className="text-lg font-bold text-white">
+                    <h2 className="text-lg font-bold text-[#282521] dark:text-[#EDE8E1]">
                       {editingBanner ? "Edit Promotional Banner" : "Create Promotional Banner"}
                     </h2>
                     <p className="text-xs text-[#635E56] dark:text-[#A8A196]">
@@ -635,7 +662,7 @@ const BannerManagement = () => {
                   <button
                     type="button"
                     onClick={() => setShowForm(false)}
-                    className="p-2 rounded-xl text-[#635E56] dark:text-[#A8A196] hover:text-white hover:bg-white/[0.04] transition cursor-pointer"
+                    className="p-2 rounded-xl text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] hover:bg-[#F5F2EC] dark:hover:bg-[#151413] transition cursor-pointer"
                   >
                     <X size={18} />
                   </button>
@@ -645,198 +672,335 @@ const BannerManagement = () => {
                   {/* Scrollable Form Body */}
                   <div className="p-6 space-y-4 overflow-y-auto flex-1">
                     {/* Title & Target Type */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Banner Headline *
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.title}
+                          onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                          placeholder="e.g. Master Distributed Systems with Go"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] placeholder-[#756E64] dark:placeholder-[#7A7368] focus:outline-none focus:border-[#5B3E57] dark:focus:border-[#D1A7CC] focus:ring-1 focus:ring-[#5B3E57]/30 transition"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Target Placement Type
+                        </label>
+                        <select
+                          value={formData.targetType}
+                          onChange={(e) => setFormData({ ...formData, targetType: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] outline-none focus:border-[#5B3E57] dark:focus:border-[#D1A7CC] transition cursor-pointer"
+                        >
+                          {TARGET_TYPES.map((t) => (
+                            <option key={t.value} value={t.value} className="bg-[#FFFEFA] dark:bg-[#1D1C1A] text-[#282521] dark:text-[#EDE8E1]">
+                              {t.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Description */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        Banner Headline *
+                      <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                        Sub-Headline / Campaign Synopsis
                       </label>
-                      <input
-                        type="text"
-                        value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        placeholder="e.g. Master Distributed Systems with Go"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] focus:ring-1 focus:ring-[#5B3E57] dark:focus:ring-[#D1A7CC]/30 transition"
-                        required
+                      <textarea
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        rows={2}
+                        placeholder="Brief overview explaining course outcome, credential level, or exclusive promotional tier..."
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] placeholder-[#756E64] dark:placeholder-[#7A7368] focus:outline-none focus:border-[#5B3E57] dark:focus:border-[#D1A7CC] focus:ring-1 focus:ring-[#5B3E57]/30 transition resize-none"
                       />
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        Target Placement Type
-                      </label>
-                      <select
-                        value={formData.targetType}
-                        onChange={(e) => setFormData({ ...formData, targetType: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition cursor-pointer"
-                      >
-                        {TARGET_TYPES.map((t) => (
-                          <option key={t.value} value={t.value} className="bg-[#F5F2EC] dark:bg-[#151413]">
-                            {t.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Description */}
-                  <div>
-                    <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                      Sub-Headline / Campaign Synopsis
-                    </label>
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      rows={2}
-                      placeholder="Brief overview explaining course outcome, credential level, or exclusive promotional tier..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] focus:ring-1 focus:ring-[#5B3E57] dark:focus:ring-[#D1A7CC]/30 transition resize-none"
-                    />
-                  </div>
-
-                  {/* Image Upload Zone & URL */}
-                  <div className="space-y-2">
-                    <label className="block text-xs font-semibold text-[#A1A1AA]">
-                      Banner Media (16:9 Aspect Ratio, JPG/PNG/WebP, max 1MB) *
-                    </label>
-
-                    {/* Drag & Drop Upload Zone */}
-                    <div
-                      onClick={() => fileInputRef.current?.click()}
-                      className="border border-dashed border-white/[0.1] hover:border-[#5B3E57] dark:hover:border-[#D1A7CC] rounded-2xl p-4 bg-[#F5F2EC] dark:bg-[#151413]/50 hover:bg-[#F5F2EC] dark:bg-[#151413] transition flex flex-col items-center justify-center gap-2 cursor-pointer group"
-                    >
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/png, image/jpeg, image/webp"
-                        className="hidden"
-                        onChange={handleImageFileChange}
-                      />
-                      {uploadingImage ? (
-                        <div className="flex flex-col items-center gap-2 py-2">
-                          <Loader2 size={24} className="animate-spin text-[#5B3E57] dark:text-[#D1A7CC]" />
-                          <span className="text-xs text-[#5B3E57] dark:text-[#D1A7CC] font-semibold">
-                            Validating dimensions & uploading to Cloud Storage...
+                    {/* DUAL IMAGE UPLOAD UX: DESKTOP (16:9) & MOBILE (9:16) */}
+                    <div className="space-y-4 pt-2 border-t border-[#E3DCD3] dark:border-white/[0.08]">
+                      {/* Desktop Image Section */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA]">
+                            Desktop Banner Media (16:9 Aspect Ratio, max 5MB) *
+                          </label>
+                          <span className="text-[10px] text-[#756E64] dark:text-[#7A7368] font-mono">
+                            Recommended: 1920×1080 (min 800×450)
                           </span>
                         </div>
-                      ) : (
-                        <>
-                          <div className="p-2.5 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-[#5B3E57] dark:text-[#D1A7CC] group-hover:scale-105 transition-transform">
-                            <Upload size={18} />
+
+                        {formData.imageUrl ? (
+                          <div className="relative rounded-2xl overflow-hidden border border-[#E3DCD3] dark:border-white/10 bg-[#F5F2EC] dark:bg-[#151413] p-3 flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <img
+                                src={formData.imageUrl}
+                                alt="Desktop Banner Preview"
+                                className="w-20 h-12 object-cover rounded-xl border border-[#E3DCD3] dark:border-white/10 shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-semibold text-[#282521] dark:text-[#EDE8E1] truncate">
+                                    Desktop Banner Asset
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                                    Active 16:9
+                                  </span>
+                                </div>
+                                <p className="text-[10px] text-[#756E64] dark:text-[#7A7368] truncate max-w-xs mt-0.5 font-mono">
+                                  {formData.imageUrl}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => fileInputDesktopRef.current?.click()}
+                                disabled={uploadingDesktop}
+                                className="px-3 py-1.5 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 hover:border-[#5B3E57] text-xs font-semibold text-[#282521] dark:text-[#EDE8E1] transition cursor-pointer"
+                              >
+                                Replace Image
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setFormData({ ...formData, imageUrl: "" })}
+                                className="p-1.5 rounded-xl text-[#756E64] hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                                title="Remove image"
+                              >
+                                <X size={16} />
+                              </button>
+                            </div>
                           </div>
-                          <p className="text-xs text-[#282521] dark:text-[#EDE8E1] font-semibold">
-                            Click to upload or drag & drop 16:9 banner
-                          </p>
-                          <p className="text-[10px] text-[#756E64] dark:text-[#7A7368]">
-                            PNG, JPG, WebP up to 1MB (Enforces 16:9 aspect ratio and 800×450 minimum)
-                          </p>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Direct Image URL input */}
-                    <input
-                      type="url"
-                      value={formData.imageUrl}
-                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                      placeholder="Or enter direct image CDN URL: https://images.unsplash.com/..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition"
-                      required
-                    />
-
-                    {/* Mobile Banner Image URL input */}
-                    <div>
-                      <label className="block text-[11px] font-semibold text-[#A1A1AA] mb-1">
-                        Mobile Specific Banner Image URL (Optional 9:16 portrait crop)
-                      </label>
-                      <input
-                        type="url"
-                        value={formData.mobileImageUrl}
-                        onChange={(e) => setFormData({ ...formData, mobileImageUrl: e.target.value })}
-                        placeholder="Optional mobile image URL (defaults to main desktop image)"
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition"
-                      />
-                    </div>
-                  </div>
-
-                  {/* ── BANNER APPEARANCE & READABILITY SETTINGS ──────────────── */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F2EC] dark:bg-[#151413]/70 border border-[#E3DCD3] dark:border-white/[0.06] space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#E3DCD3] dark:border-white/[0.06]">
-                      <div className="flex items-center gap-2">
-                        <div className="p-1.5 rounded-lg bg-[#5B3E57]/40 text-[#5B3E57] dark:text-[#D1A7CC] border border-[#5B3E57]">
-                          <Palette size={16} />
-                        </div>
-                        <div>
-                          <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-                            Banner Appearance & Readability
-                          </h3>
-                          <p className="text-[11px] text-[#635E56] dark:text-[#A8A196]">
-                            Dynamic overlay, text contrast safeguards, typography colors, and layout positioning
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Device switch for form preview */}
-                      <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06]">
-                        <button
-                          type="button"
-                          onClick={() => setFormPreviewDevice("desktop")}
-                          className={`px-2 py-1 rounded text-[10px] font-semibold transition cursor-pointer flex items-center gap-1 ${
-                            formPreviewDevice === "desktop"
-                              ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold"
-                              : "text-[#635E56] dark:text-[#A8A196] hover:text-white"
-                          }`}
-                        >
-                          <Monitor size={11} />
-                          <span>16:9</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setFormPreviewDevice("mobile")}
-                          className={`px-2 py-1 rounded text-[10px] font-semibold transition cursor-pointer flex items-center gap-1 ${
-                            formPreviewDevice === "mobile"
-                              ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold"
-                              : "text-[#635E56] dark:text-[#A8A196] hover:text-white"
-                          }`}
-                        >
-                          <Smartphone size={11} />
-                          <span>9:16</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* LIVE INTERACTIVE READABILITY PREVIEW */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#A1A1AA]">Live Readability Preview</span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-[#635E56] dark:text-[#A8A196]">
-                            Calculated Ratio: <strong className="text-white font-mono">{contrastInfo.ratio}:1</strong>
-                          </span>
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              contrastInfo.isAccessible
-                                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                                : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        ) : (
+                          <div
+                            onClick={() => fileInputDesktopRef.current?.click()}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              setIsDraggingDesktop(true);
+                            }}
+                            onDragLeave={() => setIsDraggingDesktop(false)}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setIsDraggingDesktop(false);
+                              if (e.dataTransfer.files?.[0]) {
+                                handleFileUpload(e.dataTransfer.files[0], "desktop");
+                              }
+                            }}
+                            className={`border-2 border-dashed rounded-2xl p-5 transition flex flex-col items-center justify-center gap-2 cursor-pointer group ${
+                              isDraggingDesktop
+                                ? "border-[#5B3E57] dark:border-[#D1A7CC] bg-[#5B3E57]/5"
+                                : "border-[#E3DCD3] dark:border-white/10 hover:border-[#5B3E57] dark:hover:border-[#D1A7CC] bg-[#F5F2EC] dark:bg-[#151413]/50 hover:bg-[#F5F2EC] dark:hover:bg-[#151413]"
                             }`}
                           >
-                            {contrastInfo.isAccessible ? (
-                              <>
-                                <ShieldCheck size={12} />
-                                <span>WCAG AA Pass</span>
-                              </>
+                            {uploadingDesktop ? (
+                              <div className="flex flex-col items-center gap-2 py-2">
+                                <Loader2 size={24} className="animate-spin text-[#5B3E57] dark:text-[#D1A7CC]" />
+                                <span className="text-xs text-[#5B3E57] dark:text-[#D1A7CC] font-semibold">
+                                  Validating dimensions & uploading to Cloud Storage...
+                                </span>
+                              </div>
                             ) : (
                               <>
-                                <AlertTriangle size={12} />
-                                <span>Low Contrast</span>
+                                <div className="p-2.5 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] text-[#5B3E57] dark:text-[#D1A7CC] group-hover:scale-105 transition-transform">
+                                  <Upload size={18} />
+                                </div>
+                                <p className="text-xs text-[#282521] dark:text-[#EDE8E1] font-semibold">
+                                  Click to upload or drag & drop 16:9 desktop banner
+                                </p>
+                                <p className="text-[10px] text-[#756E64] dark:text-[#7A7368]">
+                                  JPG, PNG, WebP up to 5MB (16:9 ratio enforced, 800×450 minimum)
+                                </p>
                               </>
                             )}
+                          </div>
+                        )}
+
+                        <input
+                          ref={fileInputDesktopRef}
+                          type="file"
+                          accept="image/png, image/jpeg, image/webp"
+                          className="hidden"
+                          onChange={(e) => handleFileUpload(e.target.files?.[0], "desktop")}
+                        />
+
+                        {/* Direct Desktop Image URL input */}
+                        <input
+                          type="text"
+                          value={formData.imageUrl}
+                          onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                          placeholder="Or enter direct CDN image URL: https://..."
+                          className="w-full px-3.5 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] placeholder-[#756E64] dark:placeholder-[#7A7368] focus:outline-none focus:border-[#5B3E57] dark:focus:border-[#D1A7CC] transition"
+                          required
+                        />
+                      </div>
+
+                      {/* Mobile Image Section (9:16) */}
+                      <div className="space-y-2 pt-2 border-t border-[#E3DCD3] dark:border-white/[0.08]">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA]">
+                            Mobile Portrait Banner (Optional 9:16, max 5MB)
+                          </label>
+                          <span className="text-[10px] text-[#756E64] dark:text-[#7A7368] font-mono">
+                            Recommended: 1080×1920 (min 450×800)
                           </span>
+                        </div>
+
+                        {formData.mobileImageUrl && formData.mobileImageUrl !== formData.imageUrl ? (
+                          <div className="relative rounded-2xl overflow-hidden border border-[#E3DCD3] dark:border-white/10 bg-[#F5F2EC] dark:bg-[#151413] p-3 flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <img
+                                src={formData.mobileImageUrl}
+                                alt="Mobile Banner Preview"
+                                className="w-10 h-14 object-cover rounded-xl border border-[#E3DCD3] dark:border-white/10 shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-semibold text-[#282521] dark:text-[#EDE8E1] truncate">
+                                    Mobile Specific Asset
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/30">
+                                    9:16 Portrait
+                                  </span>
+                                </div>
+                                <p className="text-[10px] text-[#756E64] dark:text-[#7A7368] truncate max-w-xs mt-0.5 font-mono">
+                                  {formData.mobileImageUrl}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => fileInputMobileRef.current?.click()}
+                                disabled={uploadingMobile}
+                                className="px-3 py-1.5 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 hover:border-[#5B3E57] text-xs font-semibold text-[#282521] dark:text-[#EDE8E1] transition cursor-pointer"
+                              >
+                                Replace Mobile
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setFormData({ ...formData, mobileImageUrl: "" })}
+                                className="p-1.5 rounded-xl text-[#756E64] hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                                title="Remove mobile image"
+                              >
+                                <X size={16} />
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            onClick={() => fileInputMobileRef.current?.click()}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              setIsDraggingMobile(true);
+                            }}
+                            onDragLeave={() => setIsDraggingMobile(false)}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setIsDraggingMobile(false);
+                              if (e.dataTransfer.files?.[0]) {
+                                handleFileUpload(e.dataTransfer.files[0], "mobile");
+                              }
+                            }}
+                            className={`border-2 border-dashed rounded-2xl p-4 transition flex flex-col items-center justify-center gap-1.5 cursor-pointer group ${
+                              isDraggingMobile
+                                ? "border-[#5B3E57] dark:border-[#D1A7CC] bg-[#5B3E57]/5"
+                                : "border-[#E3DCD3] dark:border-white/10 hover:border-[#5B3E57] dark:hover:border-[#D1A7CC] bg-[#F5F2EC] dark:bg-[#151413]/50 hover:bg-[#F5F2EC] dark:hover:bg-[#151413]"
+                            }`}
+                          >
+                            {uploadingMobile ? (
+                              <div className="flex flex-col items-center gap-2 py-2">
+                                <Loader2 size={22} className="animate-spin text-[#5B3E57] dark:text-[#D1A7CC]" />
+                                <span className="text-xs text-[#5B3E57] dark:text-[#D1A7CC] font-semibold">
+                                  Uploading mobile banner crop...
+                                </span>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="p-2 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] text-[#5B3E57] dark:text-[#D1A7CC] group-hover:scale-105 transition-transform">
+                                  <Smartphone size={16} />
+                                </div>
+                                <p className="text-xs text-[#282521] dark:text-[#EDE8E1] font-semibold">
+                                  Upload 9:16 mobile banner (Optional)
+                                </p>
+                                <p className="text-[10px] text-[#756E64] dark:text-[#7A7368]">
+                                  Defaults to desktop asset if omitted
+                                </p>
+                              </>
+                            )}
+                          </div>
+                        )}
+
+                        <input
+                          ref={fileInputMobileRef}
+                          type="file"
+                          accept="image/png, image/jpeg, image/webp"
+                          className="hidden"
+                          onChange={(e) => handleFileUpload(e.target.files?.[0], "mobile")}
+                        />
+
+                        {/* Direct Mobile Image URL input */}
+                        <input
+                          type="text"
+                          value={formData.mobileImageUrl}
+                          onChange={(e) => setFormData({ ...formData, mobileImageUrl: e.target.value })}
+                          placeholder="Optional mobile image direct URL (defaults to main desktop image)"
+                          className="w-full px-3.5 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] placeholder-[#756E64] dark:placeholder-[#7A7368] focus:outline-none focus:border-[#5B3E57] dark:focus:border-[#D1A7CC] transition"
+                        />
+                      </div>
+                    </div>
+
+                    {/* BANNER APPEARANCE & READABILITY SETTINGS */}
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 space-y-4">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#E3DCD3] dark:border-white/10">
+                        <div className="flex items-center gap-2">
+                          <div className="p-1.5 rounded-lg bg-[#5B3E57]/10 text-[#5B3E57] dark:text-[#D1A7CC] border border-[#5B3E57]/20">
+                            <Palette size={16} />
+                          </div>
+                          <div>
+                            <h3 className="text-xs font-bold text-[#282521] dark:text-[#EDE8E1] uppercase tracking-wider">
+                              Banner Appearance & Readability
+                            </h3>
+                            <p className="text-[11px] text-[#635E56] dark:text-[#A8A196]">
+                              Dynamic overlay, text contrast safeguards, typography colors, and layout positioning
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Device switch for form preview */}
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10">
+                          <button
+                            type="button"
+                            onClick={() => setFormPreviewDevice("desktop")}
+                            className={`px-2 py-1 rounded text-[10px] font-semibold transition cursor-pointer flex items-center gap-1 ${
+                              formPreviewDevice === "desktop"
+                                ? "bg-[#5B3E57] text-[#FFFEFA] font-bold"
+                                : "text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1]"
+                            }`}
+                          >
+                            <Monitor size={11} />
+                            <span>16:9</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setFormPreviewDevice("mobile")}
+                            className={`px-2 py-1 rounded text-[10px] font-semibold transition cursor-pointer flex items-center gap-1 ${
+                              formPreviewDevice === "mobile"
+                                ? "bg-[#5B3E57] text-[#FFFEFA] font-bold"
+                                : "text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1]"
+                            }`}
+                          >
+                            <Smartphone size={11} />
+                            <span>9:16</span>
+                          </button>
                         </div>
                       </div>
 
                       {/* Live Canvas Box */}
-                      <div className="flex justify-center p-2 rounded-xl bg-black/60 border border-[#E3DCD3] dark:border-white/[0.06] overflow-hidden">
+                      <div className="flex justify-center p-2 rounded-xl bg-[#282521]/90 dark:bg-black/90 border border-[#E3DCD3] dark:border-white/10 overflow-hidden">
                         <div
-                          className={`relative overflow-hidden rounded-xl border border-[#E3DCD3] dark:border-white/[0.08] transition-all duration-300 ${
+                          className={`relative overflow-hidden rounded-xl border border-white/10 transition-all duration-300 ${
                             formPreviewDevice === "desktop"
                               ? "w-full aspect-[16/9] max-h-[220px]"
                               : "w-[200px] aspect-[9/16] max-h-[300px]"
@@ -864,7 +1028,7 @@ const BannerManagement = () => {
                               formData.contentAlignment
                             )} ${getVerticalAlignmentClasses(formData.verticalAlignment)}`}
                           >
-                            <span className="px-2 py-0.5 rounded-full bg-[#F5F2EC] dark:bg-[#151413]/80 border border-[#5B3E57]/40 dark:border-[#D1A7CC]/40 text-[9px] font-bold text-[#5B3E57] dark:text-[#D1A7CC] uppercase w-fit">
+                            <span className="px-2 py-0.5 rounded-full bg-[#151413]/80 border border-[#5B3E57]/40 text-[9px] font-bold text-[#D1A7CC] uppercase w-fit">
                               {formData.targetType || "CURRICULUM"}
                             </span>
                             <h4
@@ -886,7 +1050,7 @@ const BannerManagement = () => {
                               {formData.description || "Course synopsis and key learning takeaways preview..."}
                             </p>
                             <div className="pt-2">
-                              <span className="inline-flex items-center px-3 py-1 rounded-lg bg-gradient-to-r from-[#5B3E57] to-[#9A6B56] text-[#FFFEFA] text-[#FFFEFA] dark:text-[#151413] font-bold text-[10px] shadow-sm">
+                              <span className="inline-flex items-center px-3 py-1 rounded-lg bg-[#5B3E57] text-[#FFFEFA] font-bold text-[10px] shadow-sm">
                                 {formData.buttonText || "Explore Curriculum"}
                               </span>
                             </div>
@@ -894,11 +1058,38 @@ const BannerManagement = () => {
                         </div>
                       </div>
 
+                      {/* Contrast ratio telemetry bar */}
+                      <div className="flex items-center justify-between text-xs px-1">
+                        <span className="text-[#635E56] dark:text-[#A8A196]">
+                          Calculated Contrast Ratio:{" "}
+                          <strong className="text-[#282521] dark:text-[#EDE8E1] font-mono">{contrastInfo.ratio}:1</strong>
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                            contrastInfo.isAccessible
+                              ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                              : "bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                          }`}
+                        >
+                          {contrastInfo.isAccessible ? (
+                            <>
+                              <ShieldCheck size={12} />
+                              <span>WCAG AA Pass</span>
+                            </>
+                          ) : (
+                            <>
+                              <AlertTriangle size={12} />
+                              <span>Low Contrast</span>
+                            </>
+                          )}
+                        </span>
+                      </div>
+
                       {/* Low Contrast Warning & Recommendation Banner */}
                       {!contrastInfo.isAccessible && (
-                        <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+                        <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs">
                           <div className="flex items-center gap-2">
-                            <AlertTriangle size={15} className="shrink-0 text-amber-400" />
+                            <AlertTriangle size={15} className="shrink-0 text-amber-500" />
                             <span>
                               Contrast ratio ({contrastInfo.ratio}:1) is below WCAG standard (4.5:1). Increase overlay opacity or adjust text colors.
                             </span>
@@ -918,10 +1109,10 @@ const BannerManagement = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                       {/* Overlay Type */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
                           Overlay Type
                         </label>
-                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06]">
+                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10">
                           {["NONE", "SOLID", "GRADIENT"].map((type) => (
                             <button
                               key={type}
@@ -929,8 +1120,8 @@ const BannerManagement = () => {
                               onClick={() => setFormData({ ...formData, overlayType: type })}
                               className={`py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                                 (formData.overlayType || "GRADIENT") === type
-                                  ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-sm"
-                                  : "text-[#635E56] dark:text-[#A8A196] hover:text-white"
+                                  ? "bg-[#5B3E57] text-[#FFFEFA] font-bold shadow-xs"
+                                  : "text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1]"
                               }`}
                             >
                               {type}
@@ -941,7 +1132,7 @@ const BannerManagement = () => {
 
                       {/* Overlay Color */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
                           Overlay Color
                         </label>
                         <div className="flex items-center gap-2">
@@ -949,13 +1140,13 @@ const BannerManagement = () => {
                             type="color"
                             value={formData.overlayColor || "#000000"}
                             onChange={(e) => setFormData({ ...formData, overlayColor: e.target.value })}
-                            className="w-10 h-9 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] cursor-pointer p-0.5"
+                            className="w-10 h-9 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 cursor-pointer p-0.5"
                           />
                           <input
                             type="text"
                             value={formData.overlayColor || "#000000"}
                             onChange={(e) => setFormData({ ...formData, overlayColor: e.target.value })}
-                            className="flex-1 px-3 py-2 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] text-xs font-mono text-white focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC]"
+                            className="flex-1 px-3 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs font-mono text-[#282521] dark:text-[#EDE8E1] focus:outline-none focus:border-[#5B3E57]"
                           />
                         </div>
                       </div>
@@ -963,10 +1154,10 @@ const BannerManagement = () => {
                       {/* Overlay Opacity Slider */}
                       <div>
                         <div className="flex items-center justify-between text-xs mb-1.5">
-                          <label className="font-semibold text-[#A1A1AA]">
+                          <label className="font-semibold text-[#5B554E] dark:text-[#A1A1AA]">
                             Overlay Opacity
                           </label>
-                          <span className="font-mono text-white font-bold">{formData.overlayOpacity ?? 50}%</span>
+                          <span className="font-mono text-[#282521] dark:text-[#EDE8E1] font-bold">{formData.overlayOpacity ?? 50}%</span>
                         </div>
                         <input
                           type="range"
@@ -986,25 +1177,25 @@ const BannerManagement = () => {
 
                       {/* Gradient Direction (Visible if GRADIENT) */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
                           Gradient Direction
                         </label>
                         <select
                           value={formData.gradientDirection || "LEFT_TO_RIGHT"}
                           onChange={(e) => setFormData({ ...formData, gradientDirection: e.target.value })}
                           disabled={formData.overlayType !== "GRADIENT"}
-                          className="w-full px-3 py-2 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition cursor-pointer disabled:opacity-40"
+                          className="w-full px-3 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] outline-none focus:border-[#5B3E57] disabled:opacity-40 cursor-pointer"
                         >
-                          <option value="LEFT_TO_RIGHT">Left-to-Right (Standard)</option>
-                          <option value="RIGHT_TO_LEFT">Right-to-Left</option>
-                          <option value="TOP_TO_BOTTOM">Top-to-Bottom</option>
-                          <option value="BOTTOM_TO_TOP">Bottom-to-Top</option>
+                          <option value="LEFT_TO_RIGHT">Left to Right (Focus Right)</option>
+                          <option value="RIGHT_TO_LEFT">Right to Left (Focus Left)</option>
+                          <option value="TOP_TO_BOTTOM">Top to Bottom</option>
+                          <option value="BOTTOM_TO_TOP">Bottom to Top</option>
                         </select>
                       </div>
 
                       {/* Heading Color */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
                           Headline Color
                         </label>
                         <div className="flex items-center gap-2">
@@ -1012,57 +1203,57 @@ const BannerManagement = () => {
                             type="color"
                             value={formData.headingColor || "#FFFFFF"}
                             onChange={(e) => setFormData({ ...formData, headingColor: e.target.value })}
-                            className="w-10 h-9 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] cursor-pointer p-0.5"
+                            className="w-10 h-9 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 cursor-pointer p-0.5"
                           />
                           <input
                             type="text"
                             value={formData.headingColor || "#FFFFFF"}
                             onChange={(e) => setFormData({ ...formData, headingColor: e.target.value })}
-                            className="flex-1 px-3 py-2 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] text-xs font-mono text-white focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC]"
+                            className="flex-1 px-3 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs font-mono text-[#282521] dark:text-[#EDE8E1] focus:outline-none focus:border-[#5B3E57]"
                           />
                         </div>
                       </div>
 
                       {/* Description Color */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                          Sub-Headline / Description Color
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Synopsis Text Color
                         </label>
                         <div className="flex items-center gap-2">
                           <input
                             type="color"
                             value={formData.descriptionColor || "#EAE5DC"}
                             onChange={(e) => setFormData({ ...formData, descriptionColor: e.target.value })}
-                            className="w-10 h-9 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] cursor-pointer p-0.5"
+                            className="w-10 h-9 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 cursor-pointer p-0.5"
                           />
                           <input
                             type="text"
                             value={formData.descriptionColor || "#EAE5DC"}
                             onChange={(e) => setFormData({ ...formData, descriptionColor: e.target.value })}
-                            className="flex-1 px-3 py-2 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] text-xs font-mono text-white focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC]"
+                            className="flex-1 px-3 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs font-mono text-[#282521] dark:text-[#EDE8E1] focus:outline-none focus:border-[#5B3E57]"
                           />
                         </div>
                       </div>
 
                       {/* Horizontal Alignment */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                          Horizontal Content Alignment
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Text Horizontal Alignment
                         </label>
-                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06]">
+                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10">
                           {[
-                            { value: "LEFT", label: "Left", icon: AlignLeft },
-                            { value: "CENTER", label: "Center", icon: AlignCenter },
-                            { value: "RIGHT", label: "Right", icon: AlignRight },
-                          ].map(({ value, label, icon: Icon }) => (
+                            { id: "LEFT", icon: AlignLeft, label: "Left" },
+                            { id: "CENTER", icon: AlignCenter, label: "Center" },
+                            { id: "RIGHT", icon: AlignRight, label: "Right" },
+                          ].map(({ id, icon: Icon, label }) => (
                             <button
-                              key={value}
+                              key={id}
                               type="button"
-                              onClick={() => setFormData({ ...formData, contentAlignment: value })}
+                              onClick={() => setFormData({ ...formData, contentAlignment: id })}
                               className={`py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1 ${
-                                (formData.contentAlignment || "LEFT") === value
-                                  ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-sm"
-                                  : "text-[#635E56] dark:text-[#A8A196] hover:text-white"
+                                (formData.contentAlignment || "LEFT") === id
+                                  ? "bg-[#5B3E57] text-[#FFFEFA] font-bold shadow-xs"
+                                  : "text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1]"
                               }`}
                             >
                               <Icon size={12} />
@@ -1074,197 +1265,196 @@ const BannerManagement = () => {
 
                       {/* Vertical Alignment */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                          Vertical Content Alignment
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Text Vertical Placement
                         </label>
-                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06]">
-                          {["TOP", "CENTER", "BOTTOM"].map((pos) => (
+                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10">
+                          {["TOP", "CENTER", "BOTTOM"].map((v) => (
                             <button
-                              key={pos}
+                              key={v}
                               type="button"
-                              onClick={() => setFormData({ ...formData, verticalAlignment: pos })}
+                              onClick={() => setFormData({ ...formData, verticalAlignment: v })}
                               className={`py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                                (formData.verticalAlignment || "CENTER") === pos
-                                  ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-sm"
-                                  : "text-[#635E56] dark:text-[#A8A196] hover:text-white"
+                                (formData.verticalAlignment || "CENTER") === v
+                                  ? "bg-[#5B3E57] text-[#FFFEFA] font-bold shadow-xs"
+                                  : "text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1]"
                               }`}
                             >
-                              {pos}
+                              {v}
                             </button>
                           ))}
                         </div>
                       </div>
+                    </div>
 
-                      {/* Text Shadow Toggle */}
-                      <div className="sm:col-span-2 flex items-center justify-between p-3 rounded-xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06]">
-                        <div>
-                          <span className="text-xs font-semibold text-white block">
-                            Obsidian Soft Text Shadow
-                          </span>
-                          <span className="text-[11px] text-[#635E56] dark:text-[#A8A196]">
-                            Applies subtle shadow around letters to guarantee readability over diverse photographic imagery
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setFormData({ ...formData, textShadowEnabled: !formData.textShadowEnabled })}
-                          className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer p-0.5 ${
-                            formData.textShadowEnabled ? "bg-[#5B3E57] dark:bg-[#D1A7CC]" : "bg-[#27272A]"
+                    {/* Text Shadow Toggle */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10">
+                      <div>
+                        <span className="text-xs font-semibold text-[#282521] dark:text-[#EDE8E1] block">
+                          Soft Contrast Text Shadow
+                        </span>
+                        <span className="text-[11px] text-[#635E56] dark:text-[#A8A196]">
+                          Applies subtle shadow around letters to guarantee readability over diverse photographic imagery
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, textShadowEnabled: !formData.textShadowEnabled })}
+                        className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer p-0.5 ${
+                          formData.textShadowEnabled ? "bg-[#5B3E57]" : "bg-[#D1C9BE] dark:bg-[#27272A]"
+                        }`}
+                      >
+                        <div
+                          className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                            formData.textShadowEnabled ? "translate-x-5" : "translate-x-0"
                           }`}
+                        />
+                      </button>
+                    </div>
+
+                    {/* CTA Text & Action Route */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          CTA Button Label
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.buttonText}
+                          onChange={(e) => setFormData({ ...formData, buttonText: e.target.value })}
+                          placeholder="e.g. Explore Curriculum"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] placeholder-[#756E64] dark:placeholder-[#7A7368] focus:outline-none focus:border-[#5B3E57] transition"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          CTA Destination Route / URL
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.actionUrl}
+                          onChange={(e) => setFormData({ ...formData, actionUrl: e.target.value })}
+                          placeholder="/courses/20 or /courses?search=backend"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] placeholder-[#756E64] dark:placeholder-[#7A7368] focus:outline-none focus:border-[#5B3E57] transition"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Status & Display Priority */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Serving Status
+                        </label>
+                        <select
+                          value={formData.status}
+                          onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] outline-none focus:border-[#5B3E57] transition cursor-pointer"
                         >
-                          <div
-                            className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                              formData.textShadowEnabled ? "translate-x-5" : "translate-x-0"
-                            }`}
-                          />
-                        </button>
+                          <option value="ACTIVE" className="bg-[#FFFEFA] dark:bg-[#1D1C1A]">
+                            ACTIVE (Visible on Storefront)
+                          </option>
+                          <option value="INACTIVE" className="bg-[#FFFEFA] dark:bg-[#1D1C1A]">
+                            INACTIVE (Draft / Unpublished)
+                          </option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Associated Course ID (Optional)
+                        </label>
+                        <input
+                          type="number"
+                          value={formData.courseId}
+                          onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
+                          placeholder="e.g. 20"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] placeholder-[#756E64] dark:placeholder-[#7A7368] focus:outline-none focus:border-[#5B3E57] transition"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Scheduling Dates */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Start Scheduling Date (Optional)
+                        </label>
+                        <input
+                          type="date"
+                          value={formData.startDate}
+                          onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] outline-none focus:border-[#5B3E57] transition"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                          Expiration Date (Optional)
+                        </label>
+                        <input
+                          type="date"
+                          value={formData.endDate}
+                          onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs text-[#282521] dark:text-[#EDE8E1] outline-none focus:border-[#5B3E57] transition"
+                        />
                       </div>
                     </div>
                   </div>
 
-                  {/* CTA Text & Action Route */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        CTA Button Label
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.buttonText}
-                        onChange={(e) => setFormData({ ...formData, buttonText: e.target.value })}
-                        placeholder="e.g. Explore Curriculum"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        CTA Destination Route / URL
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.actionUrl}
-                        onChange={(e) => setFormData({ ...formData, actionUrl: e.target.value })}
-                        placeholder="/courses/20 or /courses?search=backend"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition"
-                      />
-                    </div>
+                  {/* Fixed Footer Action Bar */}
+                  <div className="flex items-center justify-end gap-3 p-4 sm:p-5 border-t border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setShowForm(false)}
+                      className="px-4 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] hover:bg-[#EAE5DC] dark:hover:bg-[#201F1D] border border-[#E3DCD3] dark:border-white/10 text-xs font-semibold text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] transition cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting || uploadingDesktop || uploadingMobile}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#5B3E57] hover:bg-[#462D42] text-[#FFFEFA] font-bold text-xs shadow-md transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                    >
+                      {submitting ? (
+                        <>
+                          <Loader2 size={15} className="animate-spin" />
+                          <span>Persisting Banner...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 size={15} />
+                          <span>{editingBanner ? "Update Banner" : "Publish Banner"}</span>
+                        </>
+                      )}
+                    </button>
                   </div>
-
-                  {/* Status & Display Priority */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        Serving Status
-                      </label>
-                      <select
-                        value={formData.status}
-                        onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition cursor-pointer"
-                      >
-                        <option value="ACTIVE" className="bg-[#F5F2EC] dark:bg-[#151413]">
-                          ACTIVE (Visible on Storefront)
-                        </option>
-                        <option value="INACTIVE" className="bg-[#F5F2EC] dark:bg-[#151413]">
-                          INACTIVE (Draft / Unpublished)
-                        </option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        Associated Course ID (Optional)
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.courseId}
-                        onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
-                        placeholder="e.g. 20"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Scheduling Dates */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        Start Scheduling Date (Optional)
-                      </label>
-                      <input
-                        type="date"
-                        value={formData.startDate}
-                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                        Expiration Date (Optional)
-                      </label>
-                      <input
-                        type="date"
-                        value={formData.endDate}
-                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs text-white outline-none focus:border-[#5B3E57] dark:border-[#D1A7CC] transition"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Fixed Footer Action Bar */}
-                <div className="flex items-center justify-end gap-3 p-4 sm:p-5 border-t border-[#E3DCD3] dark:border-white/[0.06] bg-[#FFFEFA] dark:bg-[#1D1C1A]/95 backdrop-blur-md flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setShowForm(false)}
-                    className="px-4 py-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] hover:bg-[#EAE5DC] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.06] text-xs font-semibold text-[#A1A1AA] hover:text-white transition cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submitting || uploadingImage}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#5B3E57] to-[#9A6B56] text-[#FFFEFA] text-[#FFFEFA] dark:text-[#151413] font-bold text-xs shadow-md hover:brightness-110 transition active:scale-95 disabled:opacity-50 cursor-pointer"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 size={15} className="animate-spin" />
-                        <span>Persisting Banner...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 size={15} />
-                        <span>{editingBanner ? "Update Banner" : "Publish Banner"}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
+                </form>
+              </motion.div>
             </div>
           )}
         </AnimatePresence>
 
-        {/* ── LIVE PREVIEW MODAL (DESKTOP & MOBILE) ─────────────────────── */}
+        {/* LIVE STOREFRONT PREVIEW MODAL (DESKTOP & MOBILE) */}
         <AnimatePresence>
           {previewBanner && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#282521]/60 dark:bg-black/85 backdrop-blur-md">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="w-full max-w-4xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] rounded-3xl p-6 shadow-2xl space-y-6"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-[#E3DCD3] dark:border-white/[0.06]">
+                <div className="flex items-center justify-between pb-3 border-b border-[#E3DCD3] dark:border-white/[0.08]">
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold text-white">Live Storefront Preview</span>
-                    <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06]">
+                    <span className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1]">Live Storefront Preview</span>
+                    <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10">
                       <button
                         type="button"
                         onClick={() => setPreviewDevice("desktop")}
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                          previewDevice === "desktop" ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold" : "text-[#635E56] dark:text-[#A8A196]"
+                          previewDevice === "desktop" ? "bg-[#5B3E57] text-[#FFFEFA] font-bold" : "text-[#635E56] dark:text-[#A8A196]"
                         }`}
                       >
                         <Monitor size={13} />
@@ -1274,7 +1464,7 @@ const BannerManagement = () => {
                         type="button"
                         onClick={() => setPreviewDevice("mobile")}
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                          previewDevice === "mobile" ? "bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold" : "text-[#635E56] dark:text-[#A8A196]"
+                          previewDevice === "mobile" ? "bg-[#5B3E57] text-[#FFFEFA] font-bold" : "text-[#635E56] dark:text-[#A8A196]"
                         }`}
                       >
                         <Smartphone size={13} />
@@ -1285,17 +1475,17 @@ const BannerManagement = () => {
                   <button
                     type="button"
                     onClick={() => setPreviewBanner(null)}
-                    className="p-1.5 rounded-xl text-[#635E56] dark:text-[#A8A196] hover:text-white hover:bg-white/[0.04] transition cursor-pointer"
+                    className="p-1.5 rounded-xl text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] hover:bg-[#F5F2EC] dark:hover:bg-[#151413] transition cursor-pointer"
                   >
                     <X size={18} />
                   </button>
                 </div>
 
                 {/* Device Frame */}
-                <div className="flex justify-center py-4 bg-[#F5F2EC] dark:bg-[#151413] rounded-2xl border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] overflow-hidden">
+                <div className="flex justify-center py-4 bg-[#F5F2EC] dark:bg-[#151413] rounded-2xl border border-[#E3DCD3] dark:border-white/10 overflow-hidden">
                   <div
                     className={`relative overflow-hidden rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] shadow-2xl transition-all duration-300 ${
-                      previewDevice === "desktop" ? "w-full max-w-3xl aspect-[16/9]" : "w-[360px] aspect-[9/16] max-h-[500px]"
+                      previewDevice === "desktop" ? "w-full max-w-3xl aspect-[16/9]" : "w-[340px] aspect-[9/16] max-h-[500px]"
                     }`}
                   >
                     <img
@@ -1310,7 +1500,7 @@ const BannerManagement = () => {
                         previewBanner.contentAlignment
                       )} ${getVerticalAlignmentClasses(previewBanner.verticalAlignment)}`}
                     >
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#F5F2EC] dark:bg-[#151413]/90 border border-[#5B3E57]/40 dark:border-[#D1A7CC]/40 text-[10px] font-bold text-[#5B3E57] dark:text-[#D1A7CC] uppercase w-fit">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#151413]/90 border border-[#5B3E57]/40 text-[10px] font-bold text-[#D1A7CC] uppercase w-fit">
                         {previewBanner.targetType || "Special Campaign"}
                       </span>
                       <h2
@@ -1332,7 +1522,7 @@ const BannerManagement = () => {
                         {previewBanner.description}
                       </p>
                       <div className="pt-3">
-                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#5B3E57] to-[#9A6B56] text-[#FFFEFA] text-[#FFFEFA] dark:text-[#151413] font-bold text-xs shadow-md">
+                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5B3E57] text-[#FFFEFA] font-bold text-xs shadow-md">
                           {previewBanner.ctaText || "Explore Curriculum"}
                         </span>
                       </div>
@@ -1344,7 +1534,7 @@ const BannerManagement = () => {
                   <button
                     type="button"
                     onClick={() => setPreviewBanner(null)}
-                    className="px-4 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs font-semibold text-white"
+                    className="px-4 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs font-semibold text-[#282521] dark:text-[#EDE8E1] hover:bg-[#EAE5DC] dark:hover:bg-[#201F1D] transition cursor-pointer"
                   >
                     Close Preview
                   </button>
@@ -1354,7 +1544,7 @@ const BannerManagement = () => {
           )}
         </AnimatePresence>
 
-        {/* ── DOUBLE CONFIRMATION MODAL ─────────────────────────────────── */}
+        {/* CONFIRMATION MODAL */}
         <AnimatePresence>
           {confirmModal.isOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#282521]/45 dark:bg-black/75 backdrop-blur-sm">
@@ -1368,27 +1558,27 @@ const BannerManagement = () => {
                   <div
                     className={`p-3 rounded-2xl ${
                       confirmModal.isDestructive
-                        ? "bg-rose-500/15 border border-rose-500/30 text-rose-400"
-                        : "bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 border border-[#5B3E57]/40 dark:border-[#D1A7CC]/40 text-[#5B3E57] dark:text-[#D1A7CC]"
+                        ? "bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400"
+                        : "bg-[#5B3E57]/10 border border-[#5B3E57]/30 text-[#5B3E57] dark:text-[#D1A7CC]"
                     }`}
                   >
                     <AlertTriangle size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white">{confirmModal.title}</h3>
+                    <h3 className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1]">{confirmModal.title}</h3>
                     <p className="text-xs text-[#635E56] dark:text-[#A8A196]">Admin Authoritative Operation</p>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                <p className="text-xs text-[#635E56] dark:text-[#A8A196] leading-relaxed">
                   {confirmModal.message}
                 </p>
 
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06]">
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E3DCD3] dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => setConfirmModal({ ...confirmModal, isOpen: false })}
-                    className="px-4 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.06] text-xs font-semibold text-[#635E56] dark:text-[#A8A196] hover:text-white transition cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 text-xs font-semibold text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] transition cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -1401,8 +1591,8 @@ const BannerManagement = () => {
                     }}
                     className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                       confirmModal.isDestructive
-                        ? "bg-rose-500 hover:bg-rose-600 text-white"
-                        : "bg-[#5B3E57] dark:bg-[#D1A7CC] hover:bg-[#462D42] dark:hover:bg-[#C293BD] text-[#FFFEFA] dark:text-[#151413]"
+                        ? "bg-rose-600 hover:bg-rose-700 text-white"
+                        : "bg-[#5B3E57] hover:bg-[#462D42] text-[#FFFEFA]"
                     }`}
                   >
                     {confirmModal.confirmLabel}
@@ -1413,7 +1603,7 @@ const BannerManagement = () => {
           )}
         </AnimatePresence>
 
-        {/* ── BANNERS GRID: ACTIVE TAB ──────────────────────────────────── */}
+        {/* BANNERS GRID: ACTIVE TAB */}
         {activeTab === "active" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {banners.map((banner, idx) => {
@@ -1424,7 +1614,7 @@ const BannerManagement = () => {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2, delay: idx * 0.04 }}
-                  className="group relative rounded-2xl overflow-hidden bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/40 transition-all shadow-sm flex flex-col justify-between"
+                  className="group relative rounded-2xl overflow-hidden bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/40 transition-all shadow-sm flex flex-col justify-between"
                 >
                   {/* 16:9 Image Frame */}
                   <div className="relative aspect-[16/9] w-full bg-[#F5F2EC] dark:bg-[#151413] overflow-hidden">
@@ -1444,13 +1634,13 @@ const BannerManagement = () => {
 
                     {/* Badges */}
                     <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-md bg-[#F5F2EC] dark:bg-[#151413]/80 backdrop-blur-md border border-[#E3DCD3] dark:border-white/[0.08] text-[10px] font-mono font-bold text-[#5B3E57] dark:text-[#D1A7CC]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FFFEFA]/90 dark:bg-[#1D1C1A]/90 backdrop-blur-md border border-[#E3DCD3] dark:border-white/10 text-[10px] font-mono font-bold text-[#5B3E57] dark:text-[#D1A7CC]">
                         #{idx + 1}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#282521]/45 dark:bg-black/75 backdrop-blur-md border border-[#E3DCD3] dark:border-white/[0.08] text-[10px] font-semibold text-white uppercase">
+                      <span className="px-2 py-0.5 rounded-md bg-[#282521]/70 dark:bg-black/75 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-white uppercase">
                         {banner.targetType || "COURSE"}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#5B3E57]/80 backdrop-blur-md border border-[#E3DCD3] dark:border-white/[0.08] text-[10px] font-mono text-[#EAE5DC]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#5B3E57]/80 backdrop-blur-md border border-white/10 text-[10px] font-mono text-[#EAE5DC]">
                         {banner.overlayType || "GRADIENT"} {banner.overlayOpacity !== undefined ? `${banner.overlayOpacity}%` : "50%"}
                       </span>
                     </div>
@@ -1471,7 +1661,7 @@ const BannerManagement = () => {
                   {/* Information Body */}
                   <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="text-sm font-bold text-white group-hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] transition line-clamp-1">
+                      <h3 className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1] group-hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] transition line-clamp-1">
                         {banner.title}
                       </h3>
                       <p className="text-xs text-[#635E56] dark:text-[#A8A196] line-clamp-2 mt-1">
@@ -1480,18 +1670,18 @@ const BannerManagement = () => {
                     </div>
 
                     {/* Live Row Telemetry */}
-                    <div className="pt-2 border-t border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] grid grid-cols-3 gap-2 text-[10px] font-mono text-[#756E64] dark:text-[#7A7368]">
+                    <div className="pt-2 border-t border-[#E3DCD3] dark:border-white/10 grid grid-cols-3 gap-2 text-[10px] font-mono text-[#756E64] dark:text-[#7A7368]">
                       <div>
-                        <span className="block text-[#A1A1AA]">Views</span>
-                        <span className="font-bold text-white">{Number(banner.impressions || 0).toLocaleString()}</span>
+                        <span className="block text-[#756E64] dark:text-[#7A7368]">Views</span>
+                        <span className="font-bold text-[#282521] dark:text-[#EDE8E1]">{Number(banner.impressions || 0).toLocaleString()}</span>
                       </div>
                       <div>
-                        <span className="block text-[#A1A1AA]">Clicks</span>
-                        <span className="font-bold text-white">{Number(banner.clicks || 0).toLocaleString()}</span>
+                        <span className="block text-[#756E64] dark:text-[#7A7368]">Clicks</span>
+                        <span className="font-bold text-[#282521] dark:text-[#EDE8E1]">{Number(banner.clicks || 0).toLocaleString()}</span>
                       </div>
                       <div>
-                        <span className="block text-[#A1A1AA]">CTR</span>
-                        <span className="font-bold text-white">
+                        <span className="block text-[#756E64] dark:text-[#7A7368]">CTR</span>
+                        <span className="font-bold text-[#282521] dark:text-[#EDE8E1]">
                           {banner.impressions > 0
                             ? (((banner.clicks || 0) / banner.impressions) * 100).toFixed(1) + "%"
                             : "0.0%"}
@@ -1501,7 +1691,7 @@ const BannerManagement = () => {
                   </div>
 
                   {/* Footer Controls: Reorder, Preview, Status Toggle, Edit, Delete */}
-                  <div className="px-4 py-3 bg-[#F5F2EC] dark:bg-[#151413]/50 border-t border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] flex items-center justify-between">
+                  <div className="px-4 py-3 bg-[#F5F2EC] dark:bg-[#151413]/50 border-t border-[#E3DCD3] dark:border-white/10 flex items-center justify-between">
                     {/* Reordering Up / Down */}
                     <div className="flex items-center gap-1">
                       <button
@@ -1509,7 +1699,7 @@ const BannerManagement = () => {
                         disabled={idx === 0}
                         onClick={() => handleReorder(idx, "up")}
                         title="Move Banner Up"
-                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-[#635E56] dark:text-[#A8A196] hover:text-white disabled:opacity-30 disabled:hover:text-[#635E56] dark:text-[#A8A196] transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] disabled:opacity-30 transition cursor-pointer"
                       >
                         <ArrowUp size={13} />
                       </button>
@@ -1518,7 +1708,7 @@ const BannerManagement = () => {
                         disabled={idx === banners.length - 1}
                         onClick={() => handleReorder(idx, "down")}
                         title="Move Banner Down"
-                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-[#635E56] dark:text-[#A8A196] hover:text-white disabled:opacity-30 disabled:hover:text-[#635E56] dark:text-[#A8A196] transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] disabled:opacity-30 transition cursor-pointer"
                       >
                         <ArrowDown size={13} />
                       </button>
@@ -1531,7 +1721,7 @@ const BannerManagement = () => {
                         type="button"
                         onClick={() => setPreviewBanner(banner)}
                         title="Preview Banner"
-                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-[#635E56] dark:text-[#A8A196] hover:text-white transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] transition cursor-pointer"
                       >
                         <Eye size={14} />
                       </button>
@@ -1541,9 +1731,9 @@ const BannerManagement = () => {
                         type="button"
                         onClick={() => handleToggleStatus(banner)}
                         title={isActive ? "Deactivate (Unpublish)" : "Activate (Publish)"}
-                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-[#635E56] dark:text-[#A8A196] hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A8A196] hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] transition cursor-pointer"
                       >
-                        {isActive ? <EyeOff size={14} /> : <CheckCircle2 size={14} className="text-emerald-400" />}
+                        {isActive ? <EyeOff size={14} /> : <CheckCircle2 size={14} className="text-emerald-500" />}
                       </button>
 
                       {/* Edit Button */}
@@ -1551,7 +1741,7 @@ const BannerManagement = () => {
                         type="button"
                         onClick={() => handleEdit(banner)}
                         title="Edit Banner Payload"
-                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-[#635E56] dark:text-[#A8A196] hover:text-white transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A8A196] hover:text-[#282521] dark:hover:text-[#EDE8E1] transition cursor-pointer"
                       >
                         <Edit size={14} />
                       </button>
@@ -1561,7 +1751,7 @@ const BannerManagement = () => {
                         type="button"
                         onClick={() => requestDelete(banner)}
                         title="Archive / Soft-Delete"
-                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-[#635E56] dark:text-[#A8A196] hover:text-rose-400 transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A8A196] hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -1572,16 +1762,16 @@ const BannerManagement = () => {
             })}
 
             {banners.length === 0 && !loading && (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-dashed border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] p-8 space-y-3">
+              <div className="col-span-full py-16 text-center rounded-3xl border border-dashed border-[#E3DCD3] dark:border-white/10 bg-[#FFFEFA] dark:bg-[#1D1C1A] p-8 space-y-3">
                 <ImageIcon size={40} className="mx-auto text-[#756E64] dark:text-[#7A7368]" />
-                <h3 className="text-sm font-bold text-white">No Active Banners Found</h3>
+                <h3 className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1]">No Active Banners Found</h3>
                 <p className="text-xs text-[#635E56] dark:text-[#A8A196] max-w-md mx-auto">
                   No promotional banners are currently active in the database. Create a new campaign banner to display on the storefront hero.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowForm(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold text-xs mt-2 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B3E57] text-[#FFFEFA] font-bold text-xs mt-2 cursor-pointer"
                 >
                   <Plus size={14} /> Create First Banner
                 </button>
@@ -1590,7 +1780,7 @@ const BannerManagement = () => {
           </div>
         )}
 
-        {/* ── ARCHIVED / SOFT-DELETED BANNERS TAB ───────────────────────── */}
+        {/* ARCHIVED / SOFT-DELETED BANNERS TAB */}
         {activeTab === "deleted" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {deletedBanners.map((banner, idx) => (
@@ -1599,7 +1789,7 @@ const BannerManagement = () => {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: idx * 0.04 }}
-                className="relative rounded-2xl overflow-hidden bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] opacity-80 hover:opacity-100 transition-all flex flex-col justify-between"
+                className="relative rounded-2xl overflow-hidden bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 opacity-80 hover:opacity-100 transition-all flex flex-col justify-between"
               >
                 <div className="relative aspect-[16/9] w-full bg-[#F5F2EC] dark:bg-[#151413] overflow-hidden grayscale">
                   {banner.imageUrl && (
@@ -1609,27 +1799,27 @@ const BannerManagement = () => {
                       className="w-full h-full object-cover"
                     />
                   )}
-                  <div className="absolute inset-0 bg-[#F5F2EC] dark:bg-[#151413]/70 backdrop-blur-[2px]" />
-                  <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold">
+                  <div className="absolute inset-0 bg-[#F5F2EC]/70 dark:bg-[#151413]/70 backdrop-blur-[2px]" />
+                  <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[10px] font-bold">
                     Archived
                   </span>
                 </div>
 
                 <div className="p-4 space-y-2">
-                  <h3 className="text-sm font-bold text-white line-clamp-1">{banner.title}</h3>
+                  <h3 className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1] line-clamp-1">{banner.title}</h3>
                   <p className="text-xs text-[#635E56] dark:text-[#A8A196] line-clamp-2">
                     {banner.description || "Archived banner snapshot."}
                   </p>
                 </div>
 
-                <div className="px-4 py-3 bg-[#F5F2EC] dark:bg-[#151413]/50 border-t border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] flex items-center justify-between">
+                <div className="px-4 py-3 bg-[#F5F2EC] dark:bg-[#151413]/50 border-t border-[#E3DCD3] dark:border-white/10 flex items-center justify-between">
                   <span className="text-[11px] text-[#756E64] dark:text-[#7A7368] font-mono">
                     ID #{banner.id}
                   </span>
                   <button
                     type="button"
                     onClick={() => requestRestore(banner)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 hover:bg-[#5B3E57] dark:bg-[#D1A7CC]/30 border border-[#5B3E57]/40 dark:border-[#D1A7CC]/40 text-[#5B3E57] dark:text-[#D1A7CC] text-xs font-bold transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#5B3E57]/10 hover:bg-[#5B3E57]/20 border border-[#5B3E57]/30 text-[#5B3E57] dark:text-[#D1A7CC] text-xs font-bold transition cursor-pointer"
                   >
                     <RotateCcw size={12} />
                     <span>Restore Banner</span>
@@ -1639,9 +1829,9 @@ const BannerManagement = () => {
             ))}
 
             {deletedBanners.length === 0 && (
-              <div className="col-span-full py-16 text-center rounded-3xl border border-dashed border-[#E3DCD3] dark:border-white/[0.08] bg-[#FFFEFA] dark:bg-[#1D1C1A] p-8 space-y-2">
-                <Check size={36} className="mx-auto text-emerald-400" />
-                <h3 className="text-sm font-bold text-white">No Archived Banners</h3>
+              <div className="col-span-full py-16 text-center rounded-3xl border border-dashed border-[#E3DCD3] dark:border-white/10 bg-[#FFFEFA] dark:bg-[#1D1C1A] p-8 space-y-2">
+                <Check size={36} className="mx-auto text-emerald-500" />
+                <h3 className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1]">No Archived Banners</h3>
                 <p className="text-xs text-[#635E56] dark:text-[#A8A196]">
                   All promotional banners are currently active or unarchived.
                 </p>

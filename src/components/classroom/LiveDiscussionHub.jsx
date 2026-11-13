@@ -26,7 +26,8 @@ import {
   Radio,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { reviewApi } from '../../api/reviewApi';
+import { discussionApi } from '../../api/discussionApi';
+import { createDiscussionStompClient } from '../../utils/stompClient';
 import Button from '../../design-system/primitives/Button';
 import Badge from '../../design-system/primitives/Badge';
 import toast from 'react-hot-toast';
@@ -204,87 +205,40 @@ function FormattedMessageBody({ content }) {
   return <div className="space-y-1.5">{elements.length > 0 ? elements : <p className="text-sm">{content}</p>}</div>;
 }
 
-// Initial Telemetry Seed Feed
-const SEED_DISCUSSIONS = [
-  {
-    id: 'disc-1',
-    author: 'Marcus Vance',
-    role: 'Staff Infrastructure Architect',
-    avatar: 'M',
-    time: '2 hours ago',
-    type: 'qa', // 'qa' | 'stream'
-    isSolved: true,
-    upvotes: 14,
-    content: `Does the Envoy circuit breaker handle transient gRPC deadline exceeded exceptions out of the box, or must we declare consecutive 5xx thresholds in the filter chamber?
+// Mapper helpers to convert backend DiscussionResponseDto / DiscussionReplyDto to UI format
+const mapReplyDto = (r) => ({
+  id: r?.id,
+  discussionId: r?.discussionId,
+  userId: r?.userId,
+  author: r?.userName || 'Practitioner',
+  role: r?.userRole === 'INSTRUCTOR' ? 'Course Instructor' : (r?.userRole === 'ADMIN' ? 'Platform Administrator' : (r?.userRole || 'Student')),
+  avatar: (r?.userName || 'P')[0]?.toUpperCase() || 'P',
+  time: r?.createdAt ? new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active',
+  isInstructorVerified: Boolean(r?.isInstructorAnswer),
+  content: r?.content || '',
+  upvotes: Number(r?.upvotes || 0),
+  hasUpvoted: Boolean(r?.hasUpvoted),
+});
 
-\`\`\`yaml
-circuit_breakers:
-  thresholds:
-    - priority: DEFAULT
-      max_connections: 1024
-      max_pending_requests: 128
-      max_requests: 2048
-      consecutive_5xx: 3
-\`\`\``,
-    replies: [
-      {
-        id: 'rep-1',
-        author: 'Elena Rostova',
-        role: 'Principal Systems Engineer',
-        avatar: 'E',
-        time: '1 hour ago',
-        isInstructorVerified: true,
-        content: `You must configure **consecutive_gateway_errors** alongside 5xx. If your gRPC headers emit \`grpc-status: 4\` (DEADLINE_EXCEEDED), Envoy maps this to HTTP status \`504 Gateway Timeout\`. Make sure the cluster's \`retry_policy\` includes \`deadline-exceeded\`.`,
-      },
-    ],
-  },
-  {
-    id: 'disc-2',
-    author: 'Devon Shaw',
-    role: 'Senior Cloud Engineer',
-    avatar: 'D',
-    time: '45 mins ago',
-    type: 'qa',
-    isSolved: false,
-    upvotes: 6,
-    content: `How can we prevent Kafka consumer partition rebalancing thrashing when deploying rolling container updates with Kubernetes?`,
-    replies: [
-      {
-        id: 'rep-2',
-        author: 'Marcus Vance',
-        role: 'Staff Infrastructure Architect',
-        avatar: 'M',
-        time: '30 mins ago',
-        isInstructorVerified: false,
-        content: `Enable **Static Membership** using \`group.instance.id\`. The coordinator will retain partition assignments during pod restarts until \`session.timeout.ms\` expires.`,
-      },
-    ],
-  },
-  {
-    id: 'stream-1',
-    author: 'Sora Chen',
-    role: 'Distributed Systems Fellow',
-    avatar: 'S',
-    time: '4 mins ago',
-    type: 'stream',
-    upvotes: 2,
-    content: `Verified idempotency keys on node cluster 03. Total write latency plummeted from 42ms down to **6.4ms**!`,
-    replies: [],
-  },
-  {
-    id: 'stream-2',
-    author: 'Liam Novak',
-    role: 'Platform Engineer',
-    avatar: 'L',
-    time: 'Just now',
-    type: 'stream',
-    upvotes: 1,
-    content: `Watching lecture 1.2 on Kafka offsets. The sliding window ring buffer visualization makes consensus so intuitive.`,
-    replies: [],
-  },
-];
+const mapDiscussionDto = (d) => ({
+  id: d?.id,
+  courseId: d?.courseId,
+  lectureId: d?.lectureId,
+  userId: d?.userId,
+  author: d?.userName || 'Practitioner',
+  role: d?.userRole === 'INSTRUCTOR' ? 'Course Instructor' : (d?.userRole === 'ADMIN' ? 'Platform Administrator' : (d?.userRole || 'Student')),
+  avatar: (d?.userName || 'P')[0]?.toUpperCase() || 'P',
+  time: d?.createdAt ? new Date(d.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active',
+  content: d?.content || '',
+  type: d?.type || 'qa',
+  upvotes: Number(d?.upvotes || 0),
+  hasUpvoted: Boolean(d?.hasUpvoted),
+  isSolved: Boolean(d?.isResolved),
+  isPinned: Boolean(d?.isPinned),
+  replies: Array.isArray(d?.replies) ? d.replies.map(mapReplyDto) : [],
+});
 
-export const LiveDiscussionHub = ({ courseId = '1', lectureTitle = 'Current Lecture' }) => {
+export const LiveDiscussionHub = ({ courseId = '1', lectureTitle = 'Current Lecture', lectureId = null }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -294,64 +248,34 @@ export const LiveDiscussionHub = ({ courseId = '1', lectureTitle = 'Current Lect
   const [replyInput, setReplyInput] = useState('');
   const [messageInput, setMessageInput] = useState('');
   const [postType, setPostType] = useState('qa'); // 'qa' or 'stream'
-  const [isLiveConnected, setIsLiveConnected] = useState(true);
+  const [isLiveConnected, setIsLiveConnected] = useState(false);
   const [showScrollPrompt, setShowScrollPrompt] = useState(false);
 
   const scrollContainerRef = useRef(null);
-  const socketRef = useRef(null);
 
-  // TanStack Query: Fetch Discussion Feed for Course
-  const { data: messages = SEED_DISCUSSIONS, isLoading } = useQuery({
-    queryKey: ['classroom-discussion', courseId],
+  // TanStack Query: Fetch Discussion Feed for Course from PostgreSQL (Authoritative DB)
+  const {
+    data: messages = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['classroom-discussion', courseId, lectureId],
     queryFn: async () => {
-      try {
-        const res = await reviewApi.getCourseReviews(courseId || '1');
-        const rawList = Array.isArray(res?.data)
-          ? res.data
-          : Array.isArray(res?.content)
-          ? res.content
-          : Array.isArray(res)
-          ? res
-          : [];
-
-        if (rawList.length > 0) {
-          return rawList.map((r, idx) => ({
-            id: r.id || r.reviewId || `rev-${idx}`,
-            author: r.userName || r.user?.name || 'Practitioner Node',
-            role: r.user?.role || 'Systems Fellow',
-            avatar: (r.userName || r.user?.name || 'P')[0].toUpperCase(),
-            timestamp: r.createdAt ? new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active',
-            content: r.reviewText || r.comment || 'Technical discussion entry',
-            type: 'stream',
-            upvotes: Number(r.rating || 5),
-            isSolved: false,
-            replies: [],
-          }));
-        }
-      } catch (err) {
-        console.warn('[LiveDiscussionHub] reviewApi.getCourseReviews fallback to cache');
-      }
-
-      // Check local storage sync cache first
-      const cached = localStorage.getItem(`lms_classroom_chat_${courseId}`);
-      if (cached) {
-        try {
-          return JSON.parse(cached);
-        } catch {
-          // fallback
-        }
-      }
-      return SEED_DISCUSSIONS;
+      const params = {};
+      if (lectureId) params.lectureId = lectureId;
+      const res = await discussionApi.getDiscussions(courseId || '1', params);
+      const rawList = Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res)
+        ? res
+        : [];
+      return rawList.map(mapDiscussionDto);
     },
-    staleTime: 1000 * 15,
+    staleTime: 1000 * 10,
+    retry: 2,
   });
-
-  // Keep local storage synchronized
-  useEffect(() => {
-    if (messages && messages.length > 0) {
-      localStorage.setItem(`lms_classroom_chat_${courseId}`, JSON.stringify(messages));
-    }
-  }, [messages, courseId]);
 
   // Zero-CLS Scroll Guard
   const handleScroll = () => {
@@ -370,182 +294,198 @@ export const LiveDiscussionHub = ({ courseId = '1', lectureTitle = 'Current Lect
     setShowScrollPrompt(false);
   };
 
-  // Real-time Event-Driven Telemetry Socket Simulation
+  // Real-time Event-Driven STOMP WebSocket Connection
   useEffect(() => {
-    let ws = null;
-    let fallbackInterval = null;
-
-    try {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws/classroom/${courseId}`;
-      ws = new WebSocket(wsUrl);
-
-      ws.onopen = () => {
-        setIsLiveConnected(true);
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const payload = JSON.parse(event.data);
-          if (payload?.type === 'DISCUSSION_MESSAGE') {
-            queryClient.setQueryData(['classroom-discussion', courseId], (prev = []) => [
-              ...prev,
-              payload.message,
-            ]);
-            toast('Live technical transmission received');
-          }
-        } catch (e) {
-          // non-critical
-        }
-      };
-
-      ws.onerror = () => {
-        setIsLiveConnected(false);
-      };
-
-      socketRef.current = ws;
-    } catch {
+    const token = localStorage.getItem('lms_token') || localStorage.getItem('access_token') || localStorage.getItem('token') || localStorage.getItem('jwt');
+    const client = createDiscussionStompClient(token);
+    if (!client) {
       setIsLiveConnected(false);
+      return;
     }
 
-    // Fallback intermittent telemetry simulation every 45s (keeps session feeling alive)
-    fallbackInterval = setInterval(() => {
-      const livePulse = {
-        id: `stream_${Date.now()}`,
-        author: 'Telemetry Node Echo',
-        role: 'Mesh Daemon',
-        avatar: 'T',
-        time: 'Just now',
-        type: 'stream',
-        upvotes: 0,
-        content: `Heartbeat acknowledged: \`200 OK\`. Latency variance standard deviation: \`±1.2ms\` on stream channel.`,
-        replies: [],
-      };
-
-      queryClient.setQueryData(['classroom-discussion', courseId], (prev = []) => {
-        // Prevent excessive growth
-        if (prev.length > 25) return prev;
-        return [...prev, livePulse];
-      });
-    }, 45000);
-
-    return () => {
-      if (ws) ws.close();
-      if (fallbackInterval) clearInterval(fallbackInterval);
-    };
-  }, [courseId, queryClient]);
-
-  // TanStack Query Mutation: Add New Message Optimistically
-  const postMessageMutation = useMutation({
-    mutationFn: async (newMessage) => {
-      // Broadcast to live backend review/discussion endpoint
+    const handleMessage = (eventPayload) => {
       try {
-        await reviewApi.addReview({
-          courseId: courseId || '1',
-          reviewText: newMessage.content || newMessage.reviewText || '',
-          rating: 5,
+        const payload = typeof eventPayload === 'string' ? JSON.parse(eventPayload) : eventPayload;
+        const { type, data } = payload || {};
+        if (!type || !data) return;
+
+        queryClient.setQueryData(['classroom-discussion', courseId, lectureId], (prev = []) => {
+          const currentList = Array.isArray(prev) ? prev : [];
+
+          switch (type) {
+            case 'NEW_DISCUSSION': {
+              const mapped = mapDiscussionDto(data);
+              if (currentList.some((d) => d.id === mapped.id)) {
+                return currentList;
+              }
+              return [...currentList, mapped];
+            }
+            case 'UPVOTE_TOGGLED': {
+              if (data?.targetType === 'DISCUSSION' || data?.targetId) {
+                const targetId = data.targetId;
+                return currentList.map((d) => (d.id === targetId ? { ...d, upvotes: Number(data.upvotesCount ?? d.upvotes) } : d));
+              }
+              if (data?.targetType === 'REPLY') {
+                return currentList.map((d) => ({
+                  ...d,
+                  replies: (d.replies || []).map((r) => (r.id === data.targetId ? { ...r, upvotes: Number(data.upvotesCount ?? r.upvotes) } : r)),
+                }));
+              }
+              const mapped = mapDiscussionDto(data);
+              return currentList.map((d) => (d.id === mapped.id ? mapped : d));
+            }
+            case 'UPDATE_DISCUSSION':
+            case 'PIN_TOGGLED':
+            case 'RESOLVE_TOGGLED': {
+              const mapped = mapDiscussionDto(data);
+              return currentList.map((d) => (d.id === mapped.id ? mapped : d));
+            }
+            case 'DELETE_DISCUSSION': {
+              const deleteId = data.id || data.discussionId || data;
+              return currentList.filter((d) => d.id !== deleteId);
+            }
+            case 'NEW_REPLY': {
+              const mappedReply = mapReplyDto(data);
+              return currentList.map((d) => {
+                if (d.id === mappedReply.discussionId) {
+                  const existingReplies = d.replies || [];
+                  if (existingReplies.some((r) => r.id === mappedReply.id)) {
+                    return d;
+                  }
+                  return {
+                    ...d,
+                    replies: [...existingReplies, mappedReply],
+                  };
+                }
+                return d;
+              });
+            }
+            default:
+              return currentList;
+          }
         });
       } catch (e) {
-        console.warn('[LiveDiscussionHub] addReview network dispatch saved locally:', e?.message);
+        console.warn('[LiveDiscussionHub] Error handling STOMP event:', e);
       }
+    };
 
-      // If WebSockets is connected, emit through socket
-      if (socketRef.current?.readyState === WebSocket.OPEN) {
-        socketRef.current.send(JSON.stringify({ type: 'NEW_MESSAGE', payload: newMessage }));
-      }
-      return newMessage;
-    },
-    onMutate: async (newMessage) => {
-      await queryClient.cancelQueries({ queryKey: ['classroom-discussion', courseId] });
-      const previousData = queryClient.getQueryData(['classroom-discussion', courseId]) || [];
+    client.on('connected', () => {
+      setIsLiveConnected(true);
+    });
 
-      queryClient.setQueryData(['classroom-discussion', courseId], (old = []) => [
-        ...old,
-        newMessage,
-      ]);
+    client.on('disconnected', () => {
+      setIsLiveConnected(false);
+    });
 
-      return { previousData };
-    },
-    onError: (err, variables, context) => {
-      if (context?.previousData) {
-        queryClient.setQueryData(['classroom-discussion', courseId], context.previousData);
-      }
-      toast.error('Failed to broadcast transmission.');
+    client.on('error', (err) => {
+      console.warn('[LiveDiscussionHub] STOMP error:', err);
+      setIsLiveConnected(false);
+    });
+
+    client.connect();
+
+    const unsubCourse = client.subscribe(`/topic/courses.${courseId}`, handleMessage);
+    let unsubLecture = null;
+    if (lectureId) {
+      unsubLecture = client.subscribe(`/topic/courses.${courseId}.lectures.${lectureId}`, handleMessage);
+    }
+
+    return () => {
+      if (unsubCourse) unsubCourse();
+      if (unsubLecture) unsubLecture();
+      client.disconnect();
+    };
+  }, [courseId, lectureId, queryClient]);
+
+  // TanStack Query Mutation: Add New Message with PostgreSQL persistence
+  const postMessageMutation = useMutation({
+    mutationFn: async (newMessage) => {
+      const payload = {
+        lectureId: lectureId ? Number(lectureId) : null,
+        content: newMessage.content,
+        type: newMessage.type || 'qa',
+        userName: user?.name || user?.fullName || 'Practitioner',
+        userAvatar: user?.avatar || null,
+      };
+      const res = await discussionApi.createDiscussion(courseId || '1', payload);
+      return res?.data || res;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['classroom-discussion', courseId, lectureId] });
+      toast.success('Question posted to classroom.');
+      setMessageInput('');
       setTimeout(() => scrollToBottom(true), 100);
-      toast.success('Query registered into session log.');
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['classroom-discussion', courseId] });
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || 'Failed to post message.');
     },
   });
 
-  // Upvote Mutation
+  // Upvote Mutation with PostgreSQL persistence
   const upvoteMutation = useMutation({
-    mutationFn: async (messageId) => messageId,
-    onMutate: async (messageId) => {
-      queryClient.setQueryData(['classroom-discussion', courseId], (old = []) =>
-        old.map((m) => (m.id === messageId ? { ...m, upvotes: m.upvotes + 1 } : m))
-      );
+    mutationFn: async (messageId) => {
+      const res = await discussionApi.toggleUpvote(messageId);
+      return res?.data || res;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['classroom-discussion', courseId, lectureId] });
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || 'Failed to update upvote.');
     },
   });
 
-  // Mark Solved Mutation
+  // Mark Solved Mutation with PostgreSQL persistence
   const toggleSolvedMutation = useMutation({
-    mutationFn: async (messageId) => messageId,
-    onMutate: async (messageId) => {
-      queryClient.setQueryData(['classroom-discussion', courseId], (old = []) =>
-        old.map((m) => (m.id === messageId ? { ...m, isSolved: !m.isSolved } : m))
-      );
-      toast.success('Architectural inquiry status mutated.');
+    mutationFn: async (messageId) => {
+      const res = await discussionApi.toggleResolve(messageId);
+      return res?.data || res;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['classroom-discussion', courseId, lectureId] });
+      toast.success('Discussion status updated.');
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || 'Failed to update status.');
+    },
+  });
+
+  // Reply Mutation with PostgreSQL persistence
+  const replyMutation = useMutation({
+    mutationFn: async ({ parentMessageId, content }) => {
+      const payload = {
+        content,
+        userName: user?.name || user?.fullName || 'Practitioner',
+        userAvatar: user?.avatar || null,
+      };
+      const res = await discussionApi.createReply(parentMessageId, payload);
+      return res?.data || res;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['classroom-discussion', courseId, lectureId] });
+      setReplyInput('');
+      setReplyingToId(null);
+      toast.success('Reply submitted.');
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || 'Failed to submit reply.');
     },
   });
 
   // Add Reply
   const addReply = (parentMessageId) => {
     if (!replyInput.trim()) return;
-
-    const newReply = {
-      id: `rep_${Date.now()}`,
-      author: user?.name || 'Senior Architect',
-      role: user?.role === 'instructor' ? 'Course Instructor' : 'Systems Fellow',
-      avatar: (user?.name || 'S')[0].toUpperCase(),
-      time: 'Just now',
-      isInstructorVerified: user?.role === 'instructor' || user?.role === 'admin',
-      content: replyInput.trim(),
-    };
-
-    queryClient.setQueryData(['classroom-discussion', courseId], (old = []) =>
-      old.map((m) =>
-        m.id === parentMessageId ? { ...m, replies: [...(m.replies || []), newReply] } : m
-      )
-    );
-
-    setReplyInput('');
-    setReplyingToId(null);
-    toast.success('Reply submitted.');
+    replyMutation.mutate({ parentMessageId, content: replyInput.trim() });
   };
 
   const handleSendMessage = (e) => {
     e.preventDefault();
     if (!messageInput.trim()) return;
 
-    const newEntry = {
-      id: `disc_${Date.now()}`,
-      author: user?.name || 'Senior Architect',
-      role: user?.role === 'instructor' ? 'Course Instructor' : 'Systems Fellow',
-      avatar: (user?.name || 'S')[0].toUpperCase(),
-      time: 'Just now',
-      type: postType,
-      isSolved: false,
-      upvotes: 0,
+    postMessageMutation.mutate({
       content: messageInput.trim(),
-      replies: [],
-    };
-
-    postMessageMutation.mutate(newEntry);
-    setMessageInput('');
+      type: postType,
+    });
   };
 
   const insertCodeTemplate = () => {
@@ -600,17 +540,17 @@ export const LiveDiscussionHub = ({ courseId = '1', lectureTitle = 'Current Lect
           <span className="relative flex h-2 w-2">
             <span
               className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                isLiveConnected ? 'bg-emerald-400' : 'bg-[#5B3E57] dark:bg-[#D1A7CC]'
+                isLiveConnected ? 'bg-emerald-400' : 'bg-amber-400'
               }`}
             />
             <span
               className={`relative inline-flex rounded-full h-2 w-2 ${
-                isLiveConnected ? 'bg-[#2B6747]' : 'bg-[#365D75]'
+                isLiveConnected ? 'bg-emerald-500' : 'bg-amber-500'
               }`}
             />
           </span>
           <span className="font-semibold text-[#635E56] dark:text-[#A69F94]">
-            {isLiveConnected ? 'Mesh Stream Sync: ACTIVE' : 'Local Telemetry Ingest'}
+            {isLiveConnected ? 'Real-Time Discussions: CONNECTED' : 'Real-Time Discussions: CONNECTING...'}
           </span>
         </div>
       </div>
@@ -623,10 +563,34 @@ export const LiveDiscussionHub = ({ courseId = '1', lectureTitle = 'Current Lect
         onScroll={handleScroll}
         className="flex-1 p-5 overflow-y-auto space-y-5 max-h-[520px] custom-scrollbar scroll-smooth"
       >
-        {filteredMessages.length === 0 ? (
+        {isLoading ? (
+          <div className="py-16 text-center space-y-3">
+            <RefreshCw className="w-7 h-7 mx-auto animate-spin text-[#5B3E57] dark:text-[#D1A7CC]" />
+            <p className="text-sm font-mono text-[#635E56] dark:text-[#A69F94]">Loading classroom discussions from database...</p>
+          </div>
+        ) : isError ? (
+          <div className="py-12 px-6 rounded-xl border border-rose-500/30 bg-rose-500/10 text-center space-y-3">
+            <AlertCircle className="w-8 h-8 mx-auto text-rose-400" />
+            <p className="text-sm font-medium text-rose-300">
+              {error?.response?.data?.message || error?.message || 'Unable to load classroom discussions.'}
+            </p>
+            <Button variant="secondary" size="sm" onClick={() => refetch()}>
+              Retry
+            </Button>
+          </div>
+        ) : filteredMessages.length === 0 ? (
           <div className="py-16 text-center text-[#756E64] dark:text-[#7A7368] space-y-2">
             <MessageSquare className="w-8 h-8 mx-auto text-[#756E64] dark:text-[#A69F94]" />
-            <p className="text-sm font-mono">No matching telemetry transmissions logged.</p>
+            <p className="text-sm font-medium text-[#282521] dark:text-[#EDE8E1]">
+              {messages.length === 0
+                ? 'No discussions in this classroom yet.'
+                : 'No discussions match the selected filter.'}
+            </p>
+            <p className="text-xs font-mono text-[#756E64] dark:text-[#7A7368]">
+              {messages.length === 0
+                ? 'Be the first to ask an architectural question or share classroom feedback below!'
+                : 'Try switching filters to view all transmissions.'}
+            </p>
           </div>
         ) : (
           filteredMessages.map((msg) => (

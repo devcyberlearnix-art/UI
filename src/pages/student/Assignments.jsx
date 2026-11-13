@@ -240,7 +240,7 @@ const AssignmentCard = ({ assignment, courseId }) => {
 
 export const Assignments = () => {
   const { courseId } = useParams();
-  const effectiveCourseId = courseId || 2;
+  const effectiveCourseId = courseId ? Number(courseId) : null;
   const {
     data: assignments = [],
     isLoading,

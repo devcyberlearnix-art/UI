@@ -46,7 +46,7 @@ const CMSCard = ({ icon: Icon, title, description, path, status, onClick }) => (
     whileHover={{ y: -2 }}
     whileTap={{ scale: 0.98 }}
     transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-    className="w-full text-left p-5 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/40 transition-all duration-200 group"
+    className="w-full text-left p-5 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/40 transition-all duration-200 group"
   >
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-start gap-3 min-w-0">
@@ -203,7 +203,7 @@ const WebsiteManagementHub = () => {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.05, ease: EASING }}
-          className="p-4 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] flex flex-wrap gap-6 items-center"
+          className="p-4 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08] flex flex-wrap gap-6 items-center"
         >
           <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -265,7 +265,7 @@ const WebsiteManagementHub = () => {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2, ease: EASING }}
-          className="p-5 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06]"
+          className="p-5 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/[0.08]"
         >
           <h3 className="text-xs font-bold text-[#A1A1AA] uppercase tracking-wider mb-4">
             Quick Actions
@@ -335,15 +335,15 @@ const WebsiteManagementHub = () => {
             </div>
 
             <div className="space-y-3 mb-5">
-              <div className="p-3 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-[#E3DCD3] dark:border-white/[0.06] text-xs text-[#A1A1AA] space-y-1">
+              <div className="p-3 rounded-xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/[0.08] text-xs text-[#635E56] dark:text-[#A8A196] space-y-1">
                 <p>• All draft changes will become publicly visible</p>
                 <p>• A revision snapshot will be created automatically</p>
                 <p>• The CDN cache will be invalidated</p>
                 <p>• This action cannot be undone (use Restore to revert)</p>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1.5">
-                  Change summary <span className="text-[#52525B] font-normal">(optional)</span>
+                <label className="block text-xs font-semibold text-[#5B554E] dark:text-[#A1A1AA] mb-1.5">
+                  Change summary <span className="text-[#756E64] dark:text-[#7A7368] font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"

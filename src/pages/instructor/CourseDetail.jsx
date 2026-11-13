@@ -25,15 +25,7 @@ const CourseDetail = () => {
     setLoading(true);
     setError("");
 
-    // 1. Check real-time local custom courses cache first
-    const localCourses = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-    const localMatch = localCourses.find(c => String(c.id) === String(courseId) || String(c._id) === String(courseId) || String(c.courseId) === String(courseId));
-
-    if (localMatch) {
-      setCourse(localMatch);
-      setLoading(false);
-      return;
-    }
+    // Fetch directly from authoritative PostgreSQL API
 
     // 2. Fetch from GET /api/v1/courses/{courseId} API if not found locally
     try {
@@ -67,9 +59,7 @@ const CourseDetail = () => {
         console.warn("[CourseDetail] API deleteCourse failed/mock, removing locally");
       }
 
-      const localList = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-      const filtered = localList.filter(c => String(c.id) !== String(courseId));
-      localStorage.setItem("lms_custom_courses", JSON.stringify(filtered));
+      // Removed from PostgreSQL
 
       navigate("/instructor/my-courses");
     } catch (err) {
@@ -83,14 +73,7 @@ const CourseDetail = () => {
       // Call PATCH /api/v1/courses/:courseId/status API
       await courseApi.updateCourseStatus(courseId, newStatus);
 
-      const localList = JSON.parse(localStorage.getItem("lms_custom_courses") || "[]");
-      const updatedList = localList.map(c => {
-        if (String(c.id) === String(courseId) || String(c._id) === String(courseId)) {
-          return { ...c, status: newStatus };
-        }
-        return c;
-      });
-      localStorage.setItem("lms_custom_courses", JSON.stringify(updatedList));
+      // Status updated in PostgreSQL
 
       setCourse(prev => ({ ...prev, status: newStatus }));
     } catch (err) {

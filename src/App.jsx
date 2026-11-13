@@ -24,29 +24,29 @@ const withFallback = (importFn) =>
     }))
   );
 
-// Static Core Views
-import LandingDashboard from './pages/LandingDashboard';
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetOtp from './pages/ResetOtp';
-import OtpLogin from './pages/OtpLogin';
-import OtpVerify from './pages/OtpVerify';
-import AdminLogin from './pages/admin/AdminLogin';
-import RegistrationSuccess from './pages/admin/RegistrationSuccess';
-import Courses from './pages/Courses';
-import CourseDetail from './pages/CourseDetail';
-import ProfileWorkspace from './pages/student/ProfileWorkspace';
-import ShoppingCartWorkspace from './pages/student/ShoppingCartWorkspace';
-import Cart from './pages/student/Cart';
-import Wishlist from './pages/student/Wishlist';
-import CheckoutContainer from './pages/student/CheckoutContainer';
-import Checkout from './pages/student/Checkout';
-import ResilientCheckout from './pages/student/ResilientCheckout';
-import Orders from './pages/student/Orders';
-import StudentCourseDetail from './pages/student/StudentCourseDetail';
-import TermsAndPolicies from './pages/TermsAndPolicies';
+// Code-split Core Public & Onboarding Views
+const LandingDashboard = withFallback(() => import('./pages/LandingDashboard'));
+const Landing = withFallback(() => import('./pages/Landing'));
+const Login = withFallback(() => import('./pages/Login'));
+const Register = withFallback(() => import('./pages/Register'));
+const ForgotPassword = withFallback(() => import('./pages/ForgotPassword'));
+const ResetOtp = withFallback(() => import('./pages/ResetOtp'));
+const OtpLogin = withFallback(() => import('./pages/OtpLogin'));
+const OtpVerify = withFallback(() => import('./pages/OtpVerify'));
+const AdminLogin = withFallback(() => import('./pages/admin/AdminLogin'));
+const RegistrationSuccess = withFallback(() => import('./pages/admin/RegistrationSuccess'));
+const Courses = withFallback(() => import('./pages/Courses'));
+const CourseDetail = withFallback(() => import('./pages/CourseDetail'));
+const ProfileWorkspace = withFallback(() => import('./pages/student/ProfileWorkspace'));
+const ShoppingCartWorkspace = withFallback(() => import('./pages/student/ShoppingCartWorkspace'));
+const Cart = withFallback(() => import('./pages/student/Cart'));
+const Wishlist = withFallback(() => import('./pages/student/Wishlist'));
+const CheckoutContainer = withFallback(() => import('./pages/student/CheckoutContainer'));
+const Checkout = withFallback(() => import('./pages/student/Checkout'));
+const ResilientCheckout = withFallback(() => import('./pages/student/ResilientCheckout'));
+const Orders = withFallback(() => import('./pages/student/Orders'));
+const StudentCourseDetail = withFallback(() => import('./pages/student/StudentCourseDetail'));
+const TermsAndPolicies = withFallback(() => import('./pages/TermsAndPolicies'));
 
 // Code-split Student & Classroom Workspaces
 const ClassroomView = withFallback(() => import('./pages/student/ClassroomView'));
@@ -62,6 +62,7 @@ const CertificateVerification = withFallback(() => import('./pages/student/Certi
 const StudentDashboard = withFallback(() => import('./pages/student/StudentDashboard'));
 const MyLearning = withFallback(() => import('./pages/student/MyLearning'));
 const InstructorApplication = withFallback(() => import('./pages/student/InstructorApplication'));
+const AiAssistantHub = withFallback(() => import('./pages/student/AiAssistantHub'));
 
 // Code-split Parent Learning Observatory
 const ParentDashboard = withFallback(() => import('./pages/parent/ParentDashboard'));
@@ -232,6 +233,8 @@ export default function App() {
               <Route path="/student/courses/:courseId/assignments" element={<StudentAssignments />} />
               <Route path="/student/notifications" element={<NotificationPage />} />
               <Route path="/student/notification-preferences" element={<NotificationPreferences />} />
+              <Route path="/student/ai-assistant" element={<AiAssistantHub />} />
+              <Route path="/ai-hub" element={<Navigate to="/student/ai-assistant" replace />} />
             </Route>
 
             {/* =========================================================================

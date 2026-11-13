@@ -12,6 +12,22 @@ import { adminApi } from "../../api/adminApi";
 import { canApproveInstructors } from "../../utils/permissions";
 import Portal from "../../components/ui/Portal";
 
+const formatApplicantName = (user) => {
+  if (!user) return "Applicant";
+  const rawName = user.fullName || user.name;
+  if (rawName && (rawName.endsWith('==') || rawName.endsWith('=') || /^[A-Za-z0-9+/]{24,}={0,2}$/.test(rawName))) {
+    if (user.email && user.email.includes('@')) {
+      const emailPrefix = user.email.split('@')[0];
+      return emailPrefix
+        .split(/[._-]/)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+    }
+    return `Applicant #${user.id || 'Candidate'}`;
+  }
+  return rawName || (user.email ? user.email.split('@')[0] : "Applicant");
+};
+
 export default function InstructorApplications() {
   const { user } = useAuth();
   const [applications, setApplications] = useState([]);
@@ -303,16 +319,17 @@ export default function InstructorApplications() {
                     const app = item.application || item;
                     const u = item.user || item;
                     const appId = app.applicationId || app.id || idx;
+                    const applicantDisplayName = formatApplicantName(u);
 
                     return (
                       <tr key={appId} className="hover:bg-white/[0.02] transition-colors">
                         <td className="py-4 px-4 sm:px-6">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded-full bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 border border-[#5B3E57]/40 dark:border-[#D1A7CC]/40 text-[#5B3E57] dark:text-[#D1A7CC] flex items-center justify-center font-bold text-xs">
-                              {(u.fullName || u.name || u.email || "A").charAt(0).toUpperCase()}
+                              {applicantDisplayName.charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-semibold text-white truncate">{u.fullName || u.name || "Applicant"}</p>
+                              <p className="font-semibold text-white truncate">{applicantDisplayName}</p>
                               <p className="text-[11px] text-[#756E64] dark:text-[#7A7368] truncate">{u.email || "No email"}</p>
                             </div>
                           </div>
@@ -384,12 +401,12 @@ export default function InstructorApplications() {
               <div className="flex items-start justify-between border-b border-[#D5C0D1] dark:border-white/10 pb-5 mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 border border-[#5B3E57]/40 dark:border-[#D1A7CC]/40 text-[#5B3E57] dark:text-[#D1A7CC] flex items-center justify-center font-bold text-lg">
-                    {((selectedApp.user?.fullName || selectedApp.user?.name || "A")[0]).toUpperCase()}
+                    {(formatApplicantName(selectedApp.user)[0] || "A").toUpperCase()}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="text-lg font-bold text-white">
-                        {selectedApp.user?.fullName || selectedApp.user?.name || "Instructor Applicant"}
+                        {formatApplicantName(selectedApp.user)}
                       </h2>
                       {getStatusBadge(selectedApp.application?.status)}
                     </div>

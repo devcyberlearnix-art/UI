@@ -44,6 +44,8 @@ import Badge from '../../design-system/primitives/Badge';
 import { Skeleton } from '../../design-system/primitives/Skeleton';
 import toast from 'react-hot-toast';
 import LiveDiscussionHub from '../../components/classroom/LiveDiscussionHub';
+import { aiApi } from '../../api/aiApi';
+import AsivoAiDrawer from '../../components/ai/AsivoAiDrawer';
 
 // Intentional spring physics configuration per architectural specification (damping: 30 for jitter-free accordions)
 const SPRING = { type: 'spring', stiffness: 280, damping: 30 };
@@ -77,7 +79,12 @@ export const ClassroomView = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isControlsVisible, setIsControlsVisible] = useState(true);
   const [completedLectures, setCompletedLectures] = useState(new Set());
-  const [activeTab, setActiveTab] = useState('notes'); // 'notes' | 'resources' | 'qna'
+  const [activeTab, setActiveTab] = useState('notes'); // 'notes' | 'resources' | 'qna' | 'ai-tutor'
+
+  // State: AI Lecture Assistant
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResponse, setAiResponse] = useState(null);
+  const [aiQuestionInput, setAiQuestionInput] = useState('');
 
   // State: Expandable Section Accordions
   const [expandedSections, setExpandedSections] = useState({});
@@ -621,6 +628,60 @@ props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, "500");`,
     toast.success('Question posted to lecture discussion forum!');
   };
 
+  const handleAiAction = async (actionType) => {
+    setAiLoading(true);
+    setAiResponse(null);
+    try {
+      let res;
+      if (actionType === 'summarize') {
+        res = await aiApi.summarizeLecture({
+          courseId: courseId ? Number(courseId) : 300,
+          lectureId: activeLecture?.id,
+        });
+      } else if (actionType === 'explain') {
+        res = await aiApi.explainTopic({
+          courseId: courseId ? Number(courseId) : 300,
+          lectureId: activeLecture?.id,
+          topic: activeLecture?.title || 'Key Lecture Concepts',
+        });
+      } else if (actionType === 'quiz') {
+        res = await aiApi.generatePracticeQuiz({
+          courseId: courseId ? Number(courseId) : 300,
+          lectureId: activeLecture?.id,
+          topic: activeLecture?.title || 'Lecture Concepts',
+          questionCount: 3,
+        });
+      }
+      setAiResponse(res);
+      toast.success('AI insight generated!');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'AI request failed');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleAskAiQuestion = async (e) => {
+    if (e) e.preventDefault();
+    if (!aiQuestionInput.trim() || aiLoading) return;
+    const query = aiQuestionInput.trim();
+    setAiQuestionInput('');
+    setAiLoading(true);
+    try {
+      const res = await aiApi.sendMessage({
+        courseId: courseId ? Number(courseId) : 300,
+        lectureId: activeLecture?.id,
+        message: query,
+      });
+      setAiResponse(res);
+      toast.success('AI responded!');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'AI inquiry failed');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   // =========================================================================
   // RENDER: DISTRACTION-FREE FULLSCREEN QUIZ ASSESSMENT CANVAS
   // =========================================================================
@@ -1147,11 +1208,12 @@ props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, "500");`,
           {/* Lower Tabbed Navigation Bar */}
           <div className="p-6 rounded-3xl bg-obsidian-900/60 border border-obsidian-800/50 backdrop-blur-xl shadow-elevated-md space-y-6">
             {/* Tab Selector */}
-            <div className="flex items-center gap-2 border-b border-obsidian-800/40 pb-3">
+            <div className="flex items-center gap-2 border-b border-obsidian-800/40 pb-3 overflow-x-auto no-scrollbar">
               {[
                 { id: 'notes', label: 'Lecture Syllabus & Notes', icon: FileText },
                 { id: 'resources', label: 'Files & Assets', icon: Download },
                 { id: 'qna', label: 'Engineer Discussion Q&A', icon: MessageSquare },
+                { id: 'ai-tutor', label: 'Asivo AI Tutor', icon: Sparkles },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const isSelected = activeTab === tab.id;
@@ -1263,7 +1325,113 @@ props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, "500");`,
                 <LiveDiscussionHub
                   courseId={courseId || '1'}
                   lectureTitle={activeLecture?.title}
+                  lectureId={activeLecture?.id}
                 />
+              </motion.div>
+            )}
+
+            {/* Tab 4: Asivo AI Tutor & Contextual Assistant */}
+            {activeTab === 'ai-tutor' && (
+              <motion.div
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4"
+              >
+                <div className="p-5 rounded-2xl bg-white/[0.02] border border-obsidian-800/60 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-obsidian-800/40">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-lg bg-[#5B3E57] text-[#D1A7CC] flex items-center justify-center">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-white">Lecture AI Learning Companion</h4>
+                        <p className="text-[10px] text-ink-400">
+                          Grounded in: {activeLecture?.title || 'Current Lecture'}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant="brand">Course Grounded</Badge>
+                  </div>
+
+                  {/* Contextual Action Buttons */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAiAction('summarize')}
+                      className="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-obsidian-800/60 text-left transition-all"
+                    >
+                      <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5 text-[#D1A7CC]" />
+                        <span>Summarize Lecture</span>
+                      </div>
+                      <div className="text-[10px] text-ink-400 mt-0.5">Key takeaways & concepts</div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleAiAction('explain')}
+                      className="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-obsidian-800/60 text-left transition-all"
+                    >
+                      <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#D1A7CC]" />
+                        <span>Explain Deeply</span>
+                      </div>
+                      <div className="text-[10px] text-ink-400 mt-0.5">Step-by-step breakdown</div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleAiAction('quiz')}
+                      className="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-obsidian-800/60 text-left transition-all"
+                    >
+                      <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                        <HelpCircle className="w-3.5 h-3.5 text-[#D1A7CC]" />
+                        <span>Practice Questions</span>
+                      </div>
+                      <div className="text-[10px] text-ink-400 mt-0.5">Check your comprehension</div>
+                    </button>
+                  </div>
+
+                  {/* AI Response Display */}
+                  {aiLoading && (
+                    <div className="p-4 rounded-xl bg-obsidian-950/60 border border-obsidian-800/60 flex items-center gap-2.5 text-xs text-ink-300">
+                      <RotateCw className="w-4 h-4 animate-spin text-[#D1A7CC]" />
+                      <span>Synthesizing answer from course lecture vectors...</span>
+                    </div>
+                  )}
+
+                  {aiResponse && !aiLoading && (
+                    <div className="p-4 rounded-xl bg-obsidian-950/60 border border-obsidian-800/60 space-y-3">
+                      <div className="text-xs text-ink-200 leading-relaxed whitespace-pre-wrap">
+                        {aiResponse.content}
+                      </div>
+                      {aiResponse.sources && aiResponse.sources.length > 0 && (
+                        <div className="pt-2 border-t border-obsidian-800/40 text-[10px] text-ink-400 flex items-center gap-1.5">
+                          <BookOpen className="w-3 h-3 text-[#D1A7CC]" />
+                          <span>Grounded in: {aiResponse.sources[0]?.source || 'Lecture Material'}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Ask Question Bar */}
+                  <form onSubmit={handleAskAiQuestion} className="relative flex items-center">
+                    <input
+                      type="text"
+                      value={aiQuestionInput}
+                      onChange={(e) => setAiQuestionInput(e.target.value)}
+                      placeholder="Ask any question about this lecture..."
+                      className="w-full pr-10 pl-3.5 py-2.5 text-xs bg-obsidian-950/80 text-white border border-obsidian-800/80 rounded-xl focus:outline-none focus:border-[#D1A7CC] placeholder:text-ink-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!aiQuestionInput.trim() || aiLoading}
+                      className="absolute right-1.5 p-1.5 rounded-lg bg-[#5B3E57] hover:bg-[#462D42] text-white disabled:opacity-40"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                </div>
               </motion.div>
             )}
           </div>
@@ -1422,6 +1590,9 @@ props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, "500");`,
           </div>
         </div>
       </div>
+
+      {/* Floating Asivo AI Assistant for Classroom */}
+      <AsivoAiDrawer defaultCourseId={courseId} currentLecture={activeLecture} />
     </div>
   );
 };

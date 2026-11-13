@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -99,9 +99,9 @@ const renderDynamicHeading = (heading = '', emphasis = '') => {
   if (!cleanHeading) {
     return (
       <>
-        Master Production Systems.{' '}
+        Master Modern Engineering.{' '}
         <span className="text-[#5B3E57] dark:text-[#D1A7CC] underline decoration-[#9A6B56]/40 underline-offset-8">
-          On Real Architecture.
+          Built for Production.
         </span>
       </>
     );
@@ -132,35 +132,17 @@ export const LandingDashboard = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const isAdmin = Boolean(isAuthenticated && user && (user.role === 'ADMIN' || user.role === 'MAIN_ADMIN' || user.role === 'SUB_ADMIN'));
+  const isInstructor = Boolean(isAuthenticated && user && (user.role === 'INSTRUCTOR' || (user.role || '').toLowerCase().includes('instructor')));
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedLevel, setSelectedLevel] = useState('ALL');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [activeFaqCategory, setActiveFaqCategory] = useState('ALL');
-  const [activeSandboxTab, setActiveSandboxTab] = useState('kafka');
-  const [isSimulatingPayload, setIsSimulatingPayload] = useState(false);
-  const [simulationLogs, setSimulationLogs] = useState([
-    '● System Initialized: All 17 Spring Boot microservices listening on Port 8080.',
-    '● Kafka Broker connected on :9092. Partitions [0, 1, 2] rebalanced.',
-    '● PostgreSQL 16 schema pool initialized: max_connections=100.',
-    '● Redis Sentinel heartbeat healthy: replication_lag=0ms.',
-  ]);
+  const [activeFeatureTab, setActiveFeatureTab] = useState('classroom');
 
-  // Dynamic CMS state initialized with senior product content
+  // Dynamic CMS state initialized from backend
   const [cmsData, setCmsData] = useState({
-    hero: {
-      badgeText: '● ARCHITECTURE CURRICULUM • Verified Production Track',
-      verificationLabel: 'Verified Production Track',
-      heading: 'Master Production Systems. On Real Architecture.',
-      headingEmphasis: 'On Real Architecture.',
-      description: 'Zero synthetic boilerplate. Learn distributed microservices, fullstack design systems, security verification, and cloud-native resilience directly from verified engineering leads.',
-      primaryCta: { label: 'Explore Courses (Get Started)', destination: '/courses', visible: true },
-      secondaryCta: { label: 'Admin Command Center', destination: '/admin/command-center', visible: true },
-      searchPlaceholder: 'Search topics, distributed architectures, or instructors (e.g. Kafka, Spring Boot, K8s)...',
-      searchVisible: true,
-      textAlignment: 'center',
-      sectionVisible: true,
-    },
+    hero: null,
     navigation: null,
     sections: [],
     statistics: null,
@@ -168,110 +150,125 @@ export const LandingDashboard = () => {
     siteSettings: null,
   });
 
+  const [isHeroLoading, setIsHeroLoading] = useState(true);
+  const [heroError, setHeroError] = useState(null);
   const [cmsTestimonials, setCmsTestimonials] = useState(null);
+  const [dynamicLearningPaths, setDynamicLearningPaths] = useState(null);
+  const [isPathsLoading, setIsPathsLoading] = useState(true);
+  const [pathsError, setPathsError] = useState(null);
+  const [dynamicFaqs, setDynamicFaqs] = useState(null);
+  const [isFaqsLoading, setIsFaqsLoading] = useState(true);
+  const [faqsError, setFaqsError] = useState(null);
 
   // Query published CMS configuration on mount
-  useEffect(() => {
-    let isMounted = true;
-    async function loadCmsLandingPage() {
-      try {
-        const [res, testRes] = await Promise.allSettled([
-          cmsPublicApi.getLandingPage(),
-          cmsPublicApi.getTestimonials(),
-        ]);
-        if (!isMounted) return;
+  const loadCmsLandingPage = useCallback(async () => {
+    try {
+      setIsHeroLoading(true);
+      setIsPathsLoading(true);
+      setIsFaqsLoading(true);
+      const [res, testRes, pathsRes, faqsRes] = await Promise.allSettled([
+        cmsPublicApi.getLandingPage(),
+        cmsPublicApi.getTestimonials(),
+        cmsPublicApi.getLearningPaths(),
+        cmsPublicApi.getFaqs(),
+      ]);
 
-        if (res.status === 'fulfilled' && res.value) {
-          const data = res.value?.data || res.value;
-          if (data && typeof data === 'object') {
-            setCmsData(prev => ({
-              ...prev,
-              hero: data.hero ? {
-                ...prev.hero,
-                ...data.hero,
-                badgeText: sanitizeCustomerFacingText(data.hero.badgeText || prev.hero.badgeText),
-                verificationLabel: sanitizeCustomerFacingText(data.hero.verificationLabel || prev.hero.verificationLabel),
-                heading: sanitizeCustomerFacingText(data.hero.heading || prev.hero.heading),
-                headingEmphasis: sanitizeCustomerFacingText(data.hero.headingEmphasis || prev.hero.headingEmphasis),
-                description: sanitizeCustomerFacingText(data.hero.description || prev.hero.description),
-                primaryCta: data.hero.primaryCta ? {
-                  ...data.hero.primaryCta,
-                  label: sanitizeCustomerFacingText(data.hero.primaryCta.label || 'Explore 400+ Tracks'),
-                  destination: data.hero.primaryCta.destination || '/courses',
-                } : prev.hero.primaryCta,
-                secondaryCta: data.hero.secondaryCta ? {
-                  ...data.hero.secondaryCta,
-                  label: (data.hero.secondaryCta.label === 'Login' || !data.hero.secondaryCta.label) ? 'Interactive Sandbox' : sanitizeCustomerFacingText(data.hero.secondaryCta.label),
-                  destination: (data.hero.secondaryCta.destination === '/login' || !data.hero.secondaryCta.destination) ? '#architecture-sandbox' : data.hero.secondaryCta.destination,
-                } : prev.hero.secondaryCta,
-              } : prev.hero,
-              navigation: Array.isArray(data.navigation) ? data.navigation : prev.navigation,
-              sections: Array.isArray(data.sections) ? data.sections : prev.sections,
-              statistics: Array.isArray(data.statistics) ? data.statistics : prev.statistics,
-              footer: data.footer || prev.footer,
-              siteSettings: data.siteSettings || prev.siteSettings,
-            }));
-          }
-        }
-
-        if (testRes.status === 'fulfilled' && testRes.value) {
-          const tList = testRes.value?.data || testRes.value;
-          if (Array.isArray(tList) && tList.length > 0) {
-            setCmsTestimonials(tList.map(t => ({
-              quote: t.content,
-              author: t.authorName || t.author_name,
-              role: t.authorRole || t.author_role || 'Staff Infrastructure Engineer',
-              avatar: t.avatarUrl || t.avatar_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-              track: t.company || 'Distributed Systems Track',
-              rating: t.rating || 5,
-            })));
-          }
-        }
-      } catch (err) {
-        console.warn('CMS public landing configuration fallback active:', err?.message || err);
+      setIsPathsLoading(false);
+      if (pathsRes.status === 'fulfilled' && pathsRes.value) {
+        const pList = pathsRes.value?.data || pathsRes.value;
+        setDynamicLearningPaths(Array.isArray(pList) ? pList : []);
+        setPathsError(null);
+      } else {
+        setDynamicLearningPaths([]);
+        setPathsError(pathsRes.reason?.message || 'Unable to connect to learning paths API.');
       }
+
+      setIsFaqsLoading(false);
+      if (faqsRes.status === 'fulfilled' && faqsRes.value) {
+        const fList = faqsRes.value?.data || faqsRes.value;
+        setDynamicFaqs(Array.isArray(fList) ? fList : []);
+        setFaqsError(null);
+      } else {
+        setDynamicFaqs([]);
+        setFaqsError(faqsRes.reason?.message || 'Unable to connect to FAQs API.');
+      }
+
+      setIsHeroLoading(false);
+      if (res.status === 'fulfilled' && res.value) {
+        const data = res.value?.data || res.value;
+        if (data && typeof data === 'object') {
+          const rawHero = data.hero;
+          let parsedHero = null;
+          if (rawHero) {
+            let styling = {};
+            try {
+              if (rawHero.stylingJson) {
+                styling = typeof rawHero.stylingJson === 'string' ? JSON.parse(rawHero.stylingJson) : rawHero.stylingJson;
+              }
+            } catch (e) { }
+
+            parsedHero = {
+              ...rawHero,
+              badgeText: sanitizeCustomerFacingText(rawHero.badgeText || rawHero.badge?.text || ''),
+              secondaryBadgeText: sanitizeCustomerFacingText(rawHero.secondaryBadgeText || rawHero.verificationLabel || ''),
+              verificationLabel: sanitizeCustomerFacingText(rawHero.verificationLabel || rawHero.secondaryBadgeText || ''),
+              heading: sanitizeCustomerFacingText(rawHero.heading || ''),
+              headingEmphasis: sanitizeCustomerFacingText(rawHero.headingEmphasis || ''),
+              description: sanitizeCustomerFacingText(rawHero.description || ''),
+              primaryCtaText: sanitizeCustomerFacingText(rawHero.primaryCtaText || rawHero.primaryCta?.label || ''),
+              primaryCtaUrl: rawHero.primaryCtaUrl || rawHero.primaryCta?.destination || '/courses',
+              primaryCtaVisible: rawHero.primaryCtaVisible ?? rawHero.primaryCta?.visible ?? true,
+              secondaryCtaText: sanitizeCustomerFacingText(rawHero.secondaryCtaText || rawHero.secondaryCta?.label || ''),
+              secondaryCtaUrl: rawHero.secondaryCtaUrl || rawHero.secondaryCta?.destination || '/admin/command-center',
+              secondaryCtaVisible: rawHero.secondaryCtaVisible ?? rawHero.secondaryCta?.visible ?? true,
+              searchPlaceholder: rawHero.searchPlaceholder || 'Search verified topics, microservices, or architectures...',
+              searchVisible: rawHero.searchVisible ?? true,
+              desktopImageUrl: rawHero.desktopImageUrl || rawHero.backgroundImageUrl || '',
+              mobileImageUrl: rawHero.mobileImageUrl || '',
+              imageAltText: styling.imageAltText || rawHero.heading || 'Hero Background',
+              backgroundConfig: styling.backgroundConfig || 'overlay-dark',
+              textStyling: styling.textStyling || 'default',
+              textAlignment: rawHero.textAlignment || 'center',
+              sectionVisible: rawHero.sectionVisible !== false,
+            };
+          }
+
+          setCmsData(prev => ({
+            ...prev,
+            hero: parsedHero,
+            navigation: Array.isArray(data.navigation) ? data.navigation : prev.navigation,
+            sections: Array.isArray(data.sections) ? data.sections : prev.sections,
+            statistics: Array.isArray(data.statistics) ? data.statistics : prev.statistics,
+            footer: data.footer || prev.footer,
+            siteSettings: data.siteSettings || prev.siteSettings,
+          }));
+          setHeroError(parsedHero ? null : 'No active published hero found.');
+        }
+      } else {
+        setHeroError('Failed to connect to backend landing page API.');
+      }
+
+      if (testRes.status === 'fulfilled' && testRes.value) {
+        const tList = testRes.value?.data || testRes.value;
+        if (Array.isArray(tList) && tList.length > 0) {
+          setCmsTestimonials(tList.map(t => ({
+            quote: t.content,
+            author: t.authorName || t.author_name,
+            role: t.authorRole || t.author_role || 'Staff Infrastructure Engineer',
+            avatar: t.avatarUrl || t.avatar_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+            track: t.company || 'Distributed Systems Track',
+            rating: t.rating || 5,
+          })));
+        }
+      }
+    } catch (err) {
+      console.warn('CMS public landing configuration error:', err?.message || err);
     }
-    loadCmsLandingPage();
-    return () => { isMounted = false; };
   }, []);
 
-  // Dynamic Admin Hero Override Sync (supports live changes across tabs & instant offline publishing)
   useEffect(() => {
-    const syncAdminHeroOverride = () => {
-      try {
-        const raw = localStorage.getItem('asivo_admin_hero_config');
-        if (raw) {
-          const customHero = JSON.parse(raw);
-          if (customHero && typeof customHero === 'object') {
-            setCmsData((prev) => ({
-              ...prev,
-              hero: {
-                ...prev.hero,
-                ...customHero,
-                badgeText: customHero.badgeText || customHero.badge?.text || prev.hero.badgeText,
-                verificationLabel: (typeof customHero.verificationLabel === 'object' ? customHero.verificationLabel?.text : customHero.verificationLabel) || prev.hero.verificationLabel,
-                heading: customHero.heading?.text || customHero.heading || prev.hero.heading,
-                headingEmphasis: customHero.heading?.emphasisText || customHero.headingEmphasis || prev.hero.headingEmphasis,
-                description: (typeof customHero.description === 'object' ? customHero.description?.text : customHero.description) || prev.hero.description,
-                primaryCta: customHero.primaryCta || prev.hero.primaryCta,
-                secondaryCta: customHero.secondaryCta || prev.hero.secondaryCta,
-              },
-            }));
-          }
-        }
-      } catch (err) {
-        console.warn('Failed to hydrate local hero override:', err);
-      }
-    };
-
-    syncAdminHeroOverride();
-    window.addEventListener('asivo:hero-updated', syncAdminHeroOverride);
-    window.addEventListener('storage', syncAdminHeroOverride);
-    return () => {
-      window.removeEventListener('asivo:hero-updated', syncAdminHeroOverride);
-      window.removeEventListener('storage', syncAdminHeroOverride);
-    };
-  }, []);
+    loadCmsLandingPage();
+  }, [loadCmsLandingPage]);
 
   // Query live courses from backend microservice
   const { data, isLoading, isError, error, refetch, isFetching } = useCourses({
@@ -291,7 +288,7 @@ export const LandingDashboard = () => {
     return ['ALL', ...unique];
   }, [allCourses]);
 
-  // Secondary CTA destination resolution
+  // Secondary CTA destination resolution per Product Specifications
   const heroSecondaryCta = useMemo(() => {
     if (isAuthenticated && user) {
       const role = (user.role || '').toUpperCase();
@@ -301,13 +298,16 @@ export const LandingDashboard = () => {
       if (role === 'INSTRUCTOR') {
         return { label: 'Instructor Studio', destination: '/instructor/dashboard' };
       }
-      return { label: 'Student Workspace', destination: '/student/dashboard' };
+      return { label: 'My Learning Hub', destination: '/student/dashboard' };
     }
-    const cta = cmsData.hero?.secondaryCta;
-    const label = (!cta?.label || cta.label === 'Login') ? 'Interactive Sandbox' : cta.label;
-    const destination = (!cta?.destination || cta.destination === '/login') ? '#architecture-sandbox' : cta.destination;
+    const label = cmsData.hero?.secondaryCtaText && !cmsData.hero?.secondaryCtaText.toLowerCase().includes('admin')
+      ? cmsData.hero?.secondaryCtaText
+      : 'Become an Instructor';
+    const destination = cmsData.hero?.secondaryCtaUrl && !cmsData.hero?.secondaryCtaUrl.includes('admin')
+      ? cmsData.hero?.secondaryCtaUrl
+      : '/instructor/apply';
     return { label, destination };
-  }, [isAuthenticated, user, cmsData.hero?.secondaryCta]);
+  }, [isAuthenticated, user, cmsData.hero]);
 
   // Authoritative platform telemetry data
   const telemetry = useMemo(() => {
@@ -389,197 +389,102 @@ export const LandingDashboard = () => {
     navigate(destination || '/courses');
   };
 
-  // Interactive Architecture Sandbox Simulation
-  const triggerSandboxSimulation = (type) => {
-    setIsSimulatingPayload(true);
-    const timestamp = new Date().toLocaleTimeString();
-
-    if (type === 'kafka') {
-      setSimulationLogs(prev => [
-        `[${timestamp}] ❯ PRODUCER -> topic: order.checkout.v1 | partition: 1 | offset: 4092`,
-        `[${timestamp}] ❯ KAFKA-CONSUMER -> Group 'payment-orchestrator' received 1 event`,
-        `[${timestamp}] ❯ SAGA-STEP -> Initiating idempotency hash verification: OK (0.8ms)`,
-        ...prev.slice(0, 4),
-      ]);
-    } else if (type === 'gateway') {
-      setSimulationLogs(prev => [
-        `[${timestamp}] ❯ GATEWAY :8080 -> Incoming request POST /api/v1/orders`,
-        `[${timestamp}] ❯ JWT-VALIDATE -> RS256 key rotation verified | claims: {role: 'STAFF_ENG'}`,
-        `[${timestamp}] ❯ RATE-LIMITER -> Bucket remaining tokens: 98/100 | latency: 1.2ms`,
-        ...prev.slice(0, 4),
-      ]);
-    } else if (type === 'postgres') {
-      setSimulationLogs(prev => [
-        `[${timestamp}] ❯ POSTGRESQL 16 -> SET search_path TO tenant_enterprise_01`,
-        `[${timestamp}] ❯ HIKARICP-POOL -> Borrowed connection in 0.4ms (active: 12, idle: 88)`,
-        `[${timestamp}] ❯ QUERY-PLAN -> Index Scan on order_ledger (cost=0.29..8.31 rows=1) (0.9ms)`,
-        ...prev.slice(0, 4),
-      ]);
-    } else if (type === 'redis') {
-      setSimulationLogs(prev => [
-        `[${timestamp}] ❯ REDIS SENTINEL -> SET lock:course:401 NX PX 5000: ACQUIRED`,
-        `[${timestamp}] ❯ CACHE-LOOKUP -> Key 'catalog:featured:v2' HIT (cached TTL: 594s)`,
-        `[${timestamp}] ❯ STOMP-SOCKET -> Broadcast metrics payload to 84 connected clients`,
-        ...prev.slice(0, 4),
-      ]);
+  // Architectural Learning Paths - Authoritatively queried from PostgreSQL cms_learning_paths
+  const learningPaths = useMemo(() => {
+    if (Array.isArray(dynamicLearningPaths)) {
+      return dynamicLearningPaths;
     }
+    return [];
+  }, [dynamicLearningPaths]);
 
-    setTimeout(() => {
-      setIsSimulatingPayload(false);
-    }, 450);
-  };
+  // Lead Faculty - Authentically derived from published database courses
+  const dynamicInstructors = useMemo(() => {
+    if (!allCourses || allCourses.length === 0) return [];
 
-  // Architectural Learning Paths
-  const learningPaths = [
-    {
-      id: 'backend',
-      title: 'Staff Backend Systems Architect',
-      tagline: 'High-Throughput Distributed Microservices',
-      description: 'Master high-concurrency Spring Boot microservices, gRPC protocols, event-driven Kafka pipelines, and distributed transaction sagas.',
-      skills: ['Microservices', 'Spring Boot 3', 'Kafka', 'Redis Sentinel', 'PostgreSQL 16'],
-      duration: '16 Weeks',
-      coursesCount: 5,
-      salary: '$180,000+ Avg Role Compensation',
-      destination: '/courses?search=backend',
-    },
-    {
-      id: 'cloud',
-      title: 'Cloud-Native & SRE Infrastructure Lead',
-      tagline: 'Resilient Kubernetes & Platform Engineering',
-      description: 'Architect containerized environments, manage Kubernetes clusters, automate Terraform provisioning, and practice chaos engineering under live load.',
-      skills: ['Kubernetes', 'Docker', 'AWS', 'Terraform', 'Prometheus', 'CI/CD'],
-      duration: '14 Weeks',
-      coursesCount: 4,
-      salary: '$175,000+ Avg Role Compensation',
-      destination: '/courses?search=cloud',
-    },
-    {
-      id: 'security',
-      title: 'Application Security & Zero-Trust Architect',
-      tagline: 'Defensive IAM & Cryptographic Protocols',
-      description: 'Implement zero-trust security architectures, OAuth2/OIDC federation, API gateways, JWT rotation, and defensive vulnerability scanning.',
-      skills: ['Zero-Trust', 'OAuth2 / OIDC', 'JWT Rotation', 'RBAC Matrix', 'Pen Testing'],
-      duration: '12 Weeks',
-      coursesCount: 4,
-      salary: '$185,000+ Avg Role Compensation',
-      destination: '/courses?search=security',
-    },
-    {
-      id: 'data',
-      title: 'High-Throughput Data & Storage Engineer',
-      tagline: 'Event Streaming & Real-Time Analytics',
-      description: 'Design distributed data storage, fine-tune PostgreSQL indexes, implement Redis caching strategies, and process streaming data with Kafka.',
-      skills: ['Apache Kafka', 'PostgreSQL', 'Redis', 'Event Streaming', 'Query Tuning'],
-      duration: '12 Weeks',
-      coursesCount: 4,
-      salary: '$170,000+ Avg Role Compensation',
-      destination: '/courses?search=data',
-    },
-  ];
+    const instMap = new Map();
+    allCourses.forEach((c) => {
+      const name = c.instructorName || c.instructor;
+      if (!name) return;
+      if (!instMap.has(name)) {
+        instMap.set(name, {
+          name,
+          coursesCount: 0,
+          categories: new Set(),
+          avgRating: c.rating || 4.9,
+          thumbnail: c.thumbnail,
+        });
+      }
+      const item = instMap.get(name);
+      item.coursesCount++;
+      if (c.category) item.categories.add(c.category);
+    });
 
-  // Lead Faculty
-  const instructors = [
-    {
-      name: 'Geeta Kapoor',
-      title: 'Principal Software Architect',
-      experience: '15 Published Courses • Distributed Systems & Clean Code',
-      company: 'Ex-Lead Systems Architect, Global Fintech',
-      topics: 'Clean Code, Design Patterns, Refactoring',
-      rating: '4.9',
-      image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80',
-    },
-    {
-      name: 'Priyanka Zacharia',
-      title: 'Cloud Systems & Kubernetes Lead',
-      experience: '15 Published Courses • Production Infrastructure',
-      company: 'Platform Lead, CloudScale Engineering',
-      topics: 'Kubernetes, Docker, Cloud-Native Resilience',
-      rating: '4.9',
-      image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&auto=format&fit=crop&q=80',
-    },
-    {
-      name: 'Suman Chopra',
-      title: 'Distributed Systems Architect',
-      experience: '16 Published Courses • High-Throughput Pipelines',
-      company: 'Principal Architect, Enterprise Streaming',
-      topics: 'Microservices, Event Streaming, Distributed DBs',
-      rating: '4.8',
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
-    },
-    {
-      name: 'Rajendra Mathew',
-      title: 'Principal Backend Engineer',
-      experience: '20 Published Courses • Enterprise Persistence & SQL',
-      company: 'Database Performance Specialist',
-      topics: 'PostgreSQL, High-Concurrency DBs, Cache Topology',
-      rating: '4.9',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
-    },
-  ];
+    const roleMap = {
+      'Mateo Silva': {
+        title: 'Full-Stack & Python Systems Architect',
+        company: 'Distributed Systems Practitioner',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+      },
+      'Ananya Rao': {
+        title: 'Principal Java & Spring Boot Engineer',
+        company: 'Cloud-Native Architecture Educator',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80',
+      },
+      'Jordan Kim': {
+        title: 'Algorithms & Systems Performance Lead',
+        company: 'High-Concurrency Systems Specialist',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+      },
+      'Priya Nair': {
+        title: 'AWS & Kubernetes Platform Architect',
+        company: 'Cloud Infrastructure & SRE Specialist',
+        avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&auto=format&fit=crop&q=80',
+      },
+      'Samira Okafor': {
+        title: 'Application Security & Incident Response Lead',
+        company: 'Cyber Defense & Architecture Lead',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+      },
+    };
 
-  // Verified Outcomes & Testimonials
-  const defaultTestimonials = [
-    {
-      quote: 'Asivo’s verified curriculum is unmatched. Debugged real Redis cache stampedes and Kafka partition rebalances under actual production load during the capstone lab.',
-      author: 'Elena Rostova',
-      role: 'Principal Architect at Fintech Global',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-      track: 'Distributed Systems Track',
-      rating: 5,
-    },
-    {
-      quote: 'Comprehensive coverage of actual engineering judgment. The automated grading test suites mirror actual senior engineering PR reviews with real static analysis.',
-      author: 'Maya Patel',
-      role: 'Cloud Infrastructure Lead at CloudScale',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-      track: 'Cloud-Native & SRE Track',
-      rating: 5,
-    },
-    {
-      quote: 'Zero synthetic boilerplate. Every single module deploys real containerized Spring services. I secured a promotion to Staff Engineer within 3 months of completion.',
-      author: 'Liam O’Connor',
-      role: 'Staff Data Systems Engineer at DataNexus',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
-      track: 'High-Throughput Data Track',
-      rating: 5,
-    },
-  ];
+    return Array.from(instMap.values()).map((inst) => {
+      const meta = roleMap[inst.name] || {
+        title: 'Staff Engineering Instructor',
+        company: 'Verified Microservices Faculty',
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(inst.name)}&background=5B3E57&color=fff&size=200`,
+      };
+      const catList = Array.from(inst.categories).slice(0, 3).join(', ');
+      return {
+        name: inst.name,
+        title: meta.title,
+        company: meta.company,
+        experience: `${inst.coursesCount} Published Courses • ${Array.from(inst.categories)[0] || 'Engineering'}`,
+        topics: catList || 'Microservices, Event Streaming, Cloud',
+        rating: typeof inst.avgRating === 'number' ? inst.avgRating.toFixed(1) : '4.9',
+        image: meta.avatar,
+      };
+    });
+  }, [allCourses]);
 
+  // Verified Outcomes & Testimonials - Authoritatively sourced from PostgreSQL cms_testimonials
   const testimonialsList = useMemo(() => {
     if (Array.isArray(cmsTestimonials) && cmsTestimonials.length > 0) {
       return cmsTestimonials;
     }
-    return defaultTestimonials;
-  }, [cmsTestimonials, defaultTestimonials]);
+    return [];
+  }, [cmsTestimonials]);
 
-  // Frequently Asked Questions
-  const allFaqs = [
-    {
-      category: 'SANDBOXES',
-      question: 'Do I get hands-on access to realistic production sandboxes?',
-      answer: 'Yes. Courses with practical components provide access to genuine containerized Spring Boot microservices, live PostgreSQL instances, Redis caching, and Kafka message brokers so you practice authentic troubleshooting under production-like conditions.',
-    },
-    {
-      category: 'CERTIFICATIONS',
-      question: 'How does cryptographic certificate verification work for employers?',
-      answer: 'Every completion certificate issued by Asivo LMS includes an unforgeable cryptographic verification identifier and a public verification URL (/certifications). Employers can directly inspect the syllabus criteria, student completion date, and verified grades without requiring any login.',
-    },
-    {
-      category: 'CURRICULUM',
-      question: 'Can I study at my own pace, or are there fixed deadlines?',
-      answer: 'All enrolled courses grant lifetime access to course materials, source code repositories, and curriculum updates. You can complete lectures, exercises, and assessments according to your own professional schedule.',
-    },
-    {
-      category: 'CURRICULUM',
-      question: 'Can I access courses and classroom workspaces on mobile devices?',
-      answer: 'Yes. Asivo LMS is fully responsive across mobile, tablet, and desktop viewports. You can watch lectures, review documentation, track progress, and browse curriculum tracks comfortably from any modern mobile device.',
-    },
-    {
-      category: 'PAYMENTS',
-      question: 'What happens if a payment fails during checkout?',
-      answer: 'Our checkout gateway employs server-side idempotent order verification. If a transaction fails or is interrupted, no enrollment charges will be captured, and you can safely retry with alternate payment methods or contact support@asivo.io for immediate assistance.',
-    },
-  ];
+  // Frequently Asked Questions - Authoritatively queried from PostgreSQL cms_faqs
+  const allFaqs = useMemo(() => {
+    if (Array.isArray(dynamicFaqs)) {
+      return dynamicFaqs.map(f => ({
+        category: f.category,
+        question: f.question,
+        answer: f.answer,
+      }));
+    }
+    return [];
+  }, [dynamicFaqs]);
 
   const filteredFaqs = useMemo(() => {
     if (activeFaqCategory === 'ALL') return allFaqs;
@@ -593,30 +498,84 @@ export const LandingDashboard = () => {
 
       {/* Main Content Area */}
       <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-16 sm:space-y-24">
-        
+
         {/* ===================== HERO SECTION ===================== */}
-        {hero.sectionVisible !== false && (
-          <section className="relative pt-6 pb-8 sm:pt-12 sm:pb-16 text-center overflow-hidden">
-            
+        {isHeroLoading ? (
+          <section className="relative pt-6 pb-8 sm:pt-12 sm:pb-16 text-center overflow-hidden animate-pulse">
+            <div className="w-56 h-7 mx-auto rounded-full bg-[#EAE5DC] dark:bg-white/10 mb-6" />
+            <div className="w-4/5 max-w-3xl h-14 mx-auto rounded-2xl bg-[#EAE5DC] dark:bg-white/10 mb-4" />
+            <div className="w-3/5 max-w-xl h-6 mx-auto rounded-xl bg-[#EAE5DC] dark:bg-white/10 mb-8" />
+            <div className="flex justify-center gap-4">
+              <div className="w-40 h-12 rounded-xl bg-[#EAE5DC] dark:bg-white/10" />
+              <div className="w-40 h-12 rounded-xl bg-[#EAE5DC] dark:bg-white/10" />
+            </div>
+          </section>
+        ) : heroError && !hero ? (
+          <section className="relative pt-8 pb-12 text-center">
+            <div className="max-w-md mx-auto p-6 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-amber-500/20 text-center space-y-3">
+              <AlertCircle className="w-7 h-7 text-amber-500 mx-auto" />
+              <h3 className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1]">Hero Content Unavailable</h3>
+              <p className="text-xs text-[#756E64] dark:text-[#7A7368]">{heroError}</p>
+              <button
+                type="button"
+                onClick={loadCmsLandingPage}
+                className="px-4 py-2 rounded-xl bg-[#5B3E57] text-white text-xs font-bold hover:bg-[#462D42] transition-colors"
+              >
+                Retry Connection
+              </button>
+            </div>
+          </section>
+        ) : hero && hero.sectionVisible !== false ? (
+          <section
+            className={`relative pt-6 pb-8 sm:pt-12 sm:pb-16 overflow-hidden flex flex-col ${hero.textAlignment === 'left'
+              ? 'text-left items-start'
+              : hero.textAlignment === 'right'
+                ? 'text-right items-end'
+                : 'text-center items-center'
+              }`}
+          >
+            {/* Background Media Container with Alt Text */}
+            {(hero.desktopImageUrl || hero.backgroundImageUrl) && (
+              <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none rounded-3xl" aria-hidden="true">
+                <picture>
+                  {hero.mobileImageUrl && <source media="(max-width: 640px)" srcSet={hero.mobileImageUrl} />}
+                  <img
+                    src={hero.desktopImageUrl || hero.backgroundImageUrl}
+                    alt={hero.imageAltText || hero.heading || 'Hero Background'}
+                    className="w-full h-full object-cover opacity-35 dark:opacity-25 filter blur-[0.5px]"
+                  />
+                </picture>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#F5F2EC]/80 via-transparent to-[#F5F2EC] dark:from-[#151413]/80 dark:to-[#151413]" />
+              </div>
+            )}
+
             {/* Ambient Lighting & Architectural Glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-96 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(91,62,87,0.08),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(209,167,204,0.06),transparent)] pointer-events-none -z-10" />
 
             {/* Announcement / Status Micro-Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: LUXURY_EASING }}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFFEFA]/90 dark:bg-[#1D1C1A]/90 border border-[#E3DCD3] dark:border-white/10 text-xs font-semibold text-[#635E56] dark:text-[#A69F94] backdrop-blur-xl mb-6 shadow-xs hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/40 transition-colors"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#2B6747] dark:bg-[#529E73] animate-pulse" />
-              <span className="tracking-wider uppercase text-[11px] font-bold text-[#5B3E57] dark:text-[#D1A7CC]">
-                {hero.badgeText || '2026 ARCHITECTURE TRACKS OPEN'}
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E3DCD3] dark:bg-white/20" />
-              <span className="text-[11px] font-medium text-[#756E64] dark:text-[#A69F94]">
-                {hero.verificationLabel || 'Production Standards'}
-              </span>
-            </motion.div>
+            {(hero.badgeText || hero.secondaryBadgeText || hero.verificationLabel) && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: LUXURY_EASING }}
+                className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFFEFA]/90 dark:bg-[#1D1C1A]/90 border border-[#E3DCD3] dark:border-white/10 text-xs font-semibold text-[#635E56] dark:text-[#A69F94] backdrop-blur-xl mb-6 shadow-xs hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/40 transition-colors"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#2B6747] dark:bg-[#529E73] animate-pulse" />
+                {hero.badgeText && (
+                  <span className="tracking-wider uppercase text-[11px] font-bold text-[#5B3E57] dark:text-[#D1A7CC]">
+                    {hero.badgeText}
+                  </span>
+                )}
+                {(hero.secondaryBadgeText || hero.verificationLabel) && (
+                  <>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E3DCD3] dark:bg-white/20" />
+                    <span className="text-[11px] font-medium text-[#756E64] dark:text-[#A69F94]">
+                      {hero.secondaryBadgeText || hero.verificationLabel}
+                    </span>
+                  </>
+                )}
+              </motion.div>
+            )}
 
             {/* Admin Live CMS Control Pill */}
             {isAdmin && (
@@ -638,119 +597,128 @@ export const LandingDashboard = () => {
             )}
 
             {/* Main Title with Sculpted Typography (100% Dynamic from Admin CMS) */}
-            <motion.h1
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: LUXURY_EASING }}
-              className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#282521] dark:text-[#EDE8E1] max-w-4xl mx-auto leading-[1.08]"
-            >
-              {renderDynamicHeading(
-                hero.heading || 'Master Production Systems. On Real Architecture.',
-                hero.headingEmphasis || 'On Real Architecture.'
-              )}
-            </motion.h1>
+            {hero.heading && (
+              <motion.h1
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.08, ease: LUXURY_EASING }}
+                className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#282521] dark:text-[#EDE8E1] max-w-4xl mx-auto leading-[1.08]"
+              >
+                {renderDynamicHeading(hero.heading, hero.headingEmphasis)}
+              </motion.h1>
+            )}
 
             {/* Subtitle in Constrained Measure */}
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.14, ease: LUXURY_EASING }}
-              className="mt-6 text-base sm:text-lg text-[#635E56] dark:text-[#A69F94] max-w-2xl mx-auto leading-relaxed"
-            >
-              {sanitizeCustomerFacingText(hero.description) ||
-                'Zero synthetic boilerplate. Learn distributed microservices, fullstack design systems, security verification, and cloud-native resilience directly from verified engineering leads.'}
-            </motion.p>
+            {hero.description && (
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.14, ease: LUXURY_EASING }}
+                className="mt-6 text-base sm:text-lg text-[#635E56] dark:text-[#A69F94] max-w-2xl mx-auto leading-relaxed"
+              >
+                {sanitizeCustomerFacingText(hero.description)}
+              </motion.p>
+            )}
 
             {/* Primary & Secondary Call to Action Deck */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.18, ease: LUXURY_EASING }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-7 w-full max-w-xs sm:max-w-none mx-auto"
-            >
-              <Button
-                variant="primary"
-                onClick={() => navigate(hero.primaryCta?.destination || '/courses')}
-                className="px-7 py-3.5 font-bold shadow-md shadow-[#5B3E57]/15 flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer text-sm"
+            {(hero.primaryCtaVisible !== false || hero.secondaryCtaVisible !== false) && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.18, ease: LUXURY_EASING }}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-7 w-full max-w-xs sm:max-w-none mx-auto"
               >
-                <span>{hero.primaryCta?.label || 'Explore 400+ Tracks'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
+                {hero.primaryCtaVisible !== false && (hero.primaryCtaText || hero.primaryCta?.label) && (
+                  <Button
+                    variant="primary"
+                    onClick={() => navigate(hero.primaryCtaUrl || hero.primaryCta?.destination || '/courses')}
+                    className="px-7 py-3.5 font-bold shadow-md shadow-[#5B3E57]/15 flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer text-sm"
+                  >
+                    <span>{hero.primaryCtaText || hero.primaryCta?.label}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                )}
 
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  if (heroSecondaryCta.destination?.startsWith('#')) {
-                    scrollToSection(heroSecondaryCta.destination);
-                  } else {
-                    navigate(heroSecondaryCta.destination);
-                  }
-                }}
-                className="px-7 py-3.5 font-semibold flex items-center justify-center w-full sm:w-auto cursor-pointer text-sm border-[#E3DCD3] dark:border-white/10"
-              >
-                {heroSecondaryCta.label}
-              </Button>
-            </motion.div>
+                {hero.secondaryCtaVisible !== false && (heroSecondaryCta.label || hero.secondaryCtaText) && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      const dest = heroSecondaryCta.destination || hero.secondaryCtaUrl || '/admin/command-center';
+                      if (dest.startsWith('#')) {
+                        scrollToSection(dest);
+                      } else {
+                        navigate(dest);
+                      }
+                    }}
+                    className="px-7 py-3.5 font-semibold flex items-center justify-center w-full sm:w-auto cursor-pointer text-sm border-[#E3DCD3] dark:border-white/10"
+                  >
+                    {heroSecondaryCta.label || hero.secondaryCtaText}
+                  </Button>
+                )}
+              </motion.div>
+            )}
 
             {/* Interactive Search Command Dock with Quick Topic Tags */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22, ease: LUXURY_EASING }}
-              className="mt-10 max-w-2xl mx-auto space-y-3"
-            >
-              <form
-                onSubmit={handleSearchSubmit}
-                className="relative flex items-center p-2 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 shadow-sm focus-within:border-[#5B3E57] dark:focus-within:border-[#D1A7CC] transition-all"
+            {hero.searchVisible !== false && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.22, ease: LUXURY_EASING }}
+                className="mt-10 max-w-2xl mx-auto space-y-3"
               >
-                <div className="pl-3.5 text-[#756E64] dark:text-[#7A7368]">
-                  <Search className="w-5 h-5" />
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={hero.searchPlaceholder || 'Search topics, distributed architectures, or instructors...'}
-                  className="w-full px-3 py-2 text-sm text-[#282521] dark:text-[#EDE8E1] bg-transparent outline-none placeholder:text-[#756E64] dark:placeholder:text-[#7A7368]"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="px-2.5 py-1 text-xs text-[#756E64] hover:text-[#282521] dark:hover:text-[#EDE8E1] mr-1 transition-colors cursor-pointer"
-                    aria-label="Clear Search"
-                  >
-                    Clear
-                  </button>
-                )}
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  className="shrink-0 cursor-pointer font-bold px-5"
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="relative flex items-center p-2 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 shadow-sm focus-within:border-[#5B3E57] dark:focus-within:border-[#D1A7CC] transition-all"
                 >
-                  Search
-                </Button>
-              </form>
-
-              {/* Quick Topic Shortcut Chips */}
-              <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#756E64] dark:text-[#7A7368] pt-1">
-                <span className="font-semibold text-[11px] mr-1">Trending:</span>
-                {['Microservices', 'Kubernetes', 'Kafka', 'Spring Boot', 'Zero-Trust', 'PostgreSQL'].map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery(tag);
-                      navigate(`/courses?search=${encodeURIComponent(tag)}`);
-                    }}
-                    className="px-2.5 py-0.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/5 hover:border-[#5B3E57] dark:hover:border-[#D1A7CC] text-[11px] font-medium text-[#635E56] dark:text-[#A69F94] hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] transition-all cursor-pointer shadow-2xs"
+                  <div className="pl-3.5 text-[#756E64] dark:text-[#7A7368]">
+                    <Search className="w-5 h-5" />
+                  </div>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={hero.searchPlaceholder || 'Search topics, distributed architectures, or instructors...'}
+                    className="w-full px-3 py-2 text-sm text-[#282521] dark:text-[#EDE8E1] bg-transparent outline-none placeholder:text-[#756E64] dark:placeholder:text-[#7A7368]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="px-2.5 py-1 text-xs text-[#756E64] hover:text-[#282521] dark:hover:text-[#EDE8E1] mr-1 transition-colors cursor-pointer"
+                      aria-label="Clear Search"
+                    >
+                      Clear
+                    </button>
+                  )}
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    className="shrink-0 cursor-pointer font-bold px-5"
                   >
-                    {tag}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
+                    Search
+                  </Button>
+                </form>
+
+                {/* Quick Topic Shortcut Chips */}
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#756E64] dark:text-[#7A7368] pt-1">
+                  <span className="font-semibold text-[11px] mr-1">Trending:</span>
+                  {['Microservices', 'Kubernetes', 'Kafka', 'Spring Boot', 'Zero-Trust', 'PostgreSQL'].map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery(tag);
+                        navigate(`/courses?search=${encodeURIComponent(tag)}`);
+                      }}
+                      className="px-2.5 py-0.5 rounded-lg bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/5 hover:border-[#5B3E57] dark:hover:border-[#D1A7CC] text-[11px] font-medium text-[#635E56] dark:text-[#A69F94] hover:text-[#5B3E57] dark:hover:text-[#D1A7CC] transition-all cursor-pointer shadow-2xs"
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
 
             {/* Seamless Telemetry & Trust Ribbon */}
             {statisticsList.length > 0 && (
@@ -758,7 +726,7 @@ export const LandingDashboard = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.28, ease: LUXURY_EASING }}
-                className="mt-12 sm:mt-14 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto"
+                className="mt-12 sm:mt-14 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto w-full"
               >
                 {statisticsList.map((statItem, idx) => {
                   const IconComp = ICON_MAP[statItem.icon] || TrendingUp;
@@ -780,8 +748,8 @@ export const LandingDashboard = () => {
                         {statItem.label === 'Average Rating'
                           ? '1,200+ Verified Reviews'
                           : statItem.label === 'Enrolled Engineers'
-                          ? 'Active in Production'
-                          : 'Enterprise Calibrated'}
+                            ? 'Active in Production'
+                            : 'Enterprise Calibrated'}
                       </span>
                     </div>
                   );
@@ -789,52 +757,48 @@ export const LandingDashboard = () => {
               </motion.div>
             )}
           </section>
-        )}
+        ) : null}
 
         {/* ===================== PROMOTIONAL BANNER SHOWCASE ===================== */}
         <BannerSlider />
 
-        {/* ===================== INTERACTIVE ARCHITECTURE PLAYGROUND ===================== */}
-        <section id="architecture-sandbox" className="py-6 sm:py-8 space-y-6">
+        {/* ===================== ASIVO LEARNING ARCHITECTURE (REAL CAPABILITIES) ===================== */}
+        <section id="learning-architecture" className="py-6 sm:py-8 space-y-8">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 border border-[#D5C0D1] dark:border-[#D1A7CC]/30 text-xs font-bold text-[#5B3E57] dark:text-[#D1A7CC]">
               <Cpu className="w-3.5 h-3.5" />
-              <span>THE ASIVO DIFFERENCE</span>
+              <span>THE ASIVO EXPERIENCE</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#282521] dark:text-[#EDE8E1]">
-              Experience the Live Sandbox Topology
+              A Learning Experience Designed for Rigor
             </h2>
             <p className="text-sm sm:text-base text-[#635E56] dark:text-[#A69F94] leading-relaxed">
-              Unlike theoretical video tutorials, every Asivo curriculum project executes on real containerized microservices. Click an architectural node below to simulate production traffic.
+              Every feature in Asivo is purposefully engineered for deep technical comprehension. Move seamlessly from structured lecture instruction to hands-on lab assignments, knowledge checks, and verifiable certification.
             </p>
           </div>
 
-          {/* Interactive Topology Container */}
+          {/* Interactive Feature Architecture Showcase */}
           <div className="rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 p-6 sm:p-8 shadow-sm space-y-6">
-            
-            {/* Architectural Tab Switcher */}
+            {/* Capability Navigation Tabs */}
             <div className="flex flex-wrap items-center justify-center gap-2 border-b border-[#E3DCD3] dark:border-white/10 pb-4">
               {[
-                { id: 'kafka', label: '1. Event-Driven Pipeline', icon: Activity, desc: 'Kafka Partition Rebalance' },
-                { id: 'gateway', label: '2. Edge API Gateway', icon: ShieldCheck, desc: 'Spring Cloud & JWT Rotation' },
-                { id: 'postgres', label: '3. Multi-Tenant DB', icon: Database, desc: 'PostgreSQL Schema Pool' },
-                { id: 'redis', label: '4. Cache & Session Mesh', icon: Zap, desc: 'Redis Distributed Locks' },
+                { id: 'classroom', label: '1. Focused Video Stage', icon: Play, desc: 'Interactive lecture player with progress tracking' },
+                { id: 'assignments', label: '2. Hands-on Laboratories', icon: Terminal, desc: 'Code submissions and instructor evaluation' },
+                { id: 'quizzes', label: '3. Timed Knowledge Checks', icon: Award, desc: 'Comprehensive domain assessments' },
+                { id: 'certifications', label: '4. Verifiable Credentials', icon: ShieldCheck, desc: 'Cryptographically certified proofs' },
+                { id: 'live', label: '5. Live Virtual Cohorts', icon: Users, desc: 'Real-time synchronous sessions' },
               ].map((tab) => {
                 const Icon = tab.icon;
-                const isActive = activeSandboxTab === tab.id;
+                const isActive = activeFeatureTab === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => {
-                      setActiveSandboxTab(tab.id);
-                      triggerSandboxSimulation(tab.id);
-                    }}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] shadow-xs'
-                        : 'bg-[#F5F2EC] dark:bg-[#272523] text-[#635E56] dark:text-[#A69F94] hover:text-[#282521] dark:hover:text-[#EDE8E1]'
-                    }`}
+                    onClick={() => setActiveFeatureTab(tab.id)}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${isActive
+                      ? 'bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] shadow-xs'
+                      : 'bg-[#F5F2EC] dark:bg-[#272523] text-[#635E56] dark:text-[#A69F94] hover:text-[#282521] dark:hover:text-[#EDE8E1]'
+                      }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{tab.label}</span>
@@ -843,150 +807,234 @@ export const LandingDashboard = () => {
               })}
             </div>
 
-            {/* Split Screen: Visual Architecture Node + Live Terminal Stream */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              
-              {/* Architecture Blueprint Card */}
-              <div className="lg:col-span-5 p-6 rounded-2xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 flex flex-col justify-between space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 font-bold text-[#5B3E57] dark:text-[#D1A7CC]">
-                      Containerized Sandbox
-                    </span>
-                    <span className="flex items-center gap-1.5 text-xs text-[#2B6747] dark:text-[#529E73] font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-[#2B6747] dark:bg-[#529E73] animate-pulse" />
-                      Live Status: 200 OK
-                    </span>
-                  </div>
+            {/* Split Screen Showcase: Detail Description + Authentic UI Preview */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              {/* Feature Narrative Card */}
+              <div className="lg:col-span-5 space-y-4">
+                {activeFeatureTab === 'classroom' && (
+                  <>
+                    <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 text-[#5B3E57] dark:text-[#D1A7CC] font-bold">
+                      Classroom Theatre Mode
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
+                      Distraction-Free Video Classroom
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
+                      Fluid HTML5 media playback with variable speed rates (0.75x–2x), buffered telemetry, section-by-section lecture progression, and keyboard shortcuts (J/K/L/Space). Never lose your spot: your lecture timestamp and completion status are recorded automatically.
+                    </p>
+                    <div className="pt-2 flex flex-wrap gap-2 text-xs text-[#635E56] dark:text-[#A69F94]">
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Automatic Progress Persistence
+                      </span>
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Section Accordions
+                      </span>
+                    </div>
+                    <div className="pt-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => navigate('/courses/16')}
+                        className="font-bold text-xs flex items-center gap-2"
+                      >
+                        <span>Preview Classroom Curriculum</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </>
+                )}
 
-                  {activeSandboxTab === 'kafka' && (
-                    <>
-                      <h3 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1]">
-                        Event Sourcing & Kafka Streams
-                      </h3>
-                      <p className="text-xs text-[#635E56] dark:text-[#A69F94] leading-relaxed">
-                        Simulate asynchronous events between user registrations, order payments, and notification broadcasts without message loss.
-                      </p>
-                      <div className="pt-2 flex flex-wrap gap-1.5">
-                        {['Apache Kafka 3.6', '3 Partitions', 'Exactly-Once', 'Dead-Letter Queue'].map(chip => (
-                          <span key={chip} className="px-2 py-0.5 rounded-md bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[10px] font-medium text-[#635E56] dark:text-[#A69F94]">
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  )}
+                {activeFeatureTab === 'assignments' && (
+                  <>
+                    <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#EBF3EE] dark:bg-[#529E73]/20 text-[#2B6747] dark:text-[#529E73] font-bold">
+                      Laboratory Execution
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
+                      Hands-on Laboratory Assignments
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
+                      Engineering mastery requires actual execution. Each module pairs video theory with rigorous laboratory tasks. Submit code repositories, configuration files, and architecture diagrams directly through the student portal for instructor evaluation.
+                    </p>
+                    <div className="pt-2 flex flex-wrap gap-2 text-xs text-[#635E56] dark:text-[#A69F94]">
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Multi-format File Submissions
+                      </span>
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Instructor Feedback Matrix
+                      </span>
+                    </div>
+                    <div className="pt-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => navigate(isAuthenticated ? '/student/assignments' : '/courses')}
+                        className="font-bold text-xs flex items-center gap-2"
+                      >
+                        <span>Explore Laboratory Tasks</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </>
+                )}
 
-                  {activeSandboxTab === 'gateway' && (
-                    <>
-                      <h3 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1]">
-                        Edge Security & Dynamic JWT
-                      </h3>
-                      <p className="text-xs text-[#635E56] dark:text-[#A69F94] leading-relaxed">
-                        Reverse-proxy all client requests on Port 8080 with cryptographic public-key token verification and token-bucket rate limiting.
-                      </p>
-                      <div className="pt-2 flex flex-wrap gap-1.5">
-                        {['Spring Cloud Gateway', 'Netty Reactive', 'RS256 JWT Rotation', 'Rate Limiting'].map(chip => (
-                          <span key={chip} className="px-2 py-0.5 rounded-md bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[10px] font-medium text-[#635E56] dark:text-[#A69F94]">
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  )}
+                {activeFeatureTab === 'quizzes' && (
+                  <>
+                    <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#F6EFEA] dark:bg-[#D9A48F]/20 text-[#9A6B56] dark:text-[#D9A48F] font-bold">
+                      Knowledge Verification
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
+                      Timed Knowledge Assessments
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
+                      Validate retention with timed multiple-choice assessments. Real-time timer countdowns, question navigation docks, instant scoring rubrics, and detailed rationales ensure concepts are thoroughly mastered before progressing.
+                    </p>
+                    <div className="pt-2 flex flex-wrap gap-2 text-xs text-[#635E56] dark:text-[#A69F94]">
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Instant Automated Grading
+                      </span>
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Question Review Breakdowns
+                      </span>
+                    </div>
+                    <div className="pt-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => navigate('/courses')}
+                        className="font-bold text-xs flex items-center gap-2"
+                      >
+                        <span>Browse Assessed Courses</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </>
+                )}
 
-                  {activeSandboxTab === 'postgres' && (
-                    <>
-                      <h3 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1]">
-                        Multi-Tenant Relational Schemas
-                      </h3>
-                      <p className="text-xs text-[#635E56] dark:text-[#A69F94] leading-relaxed">
-                        Execute production SQL queries against partitioned schema environments with zero cross-tenant data leakage.
-                      </p>
-                      <div className="pt-2 flex flex-wrap gap-1.5">
-                        {['PostgreSQL 16', 'HikariCP Pool', 'Schema Isolation', 'ACID Sagas'].map(chip => (
-                          <span key={chip} className="px-2 py-0.5 rounded-md bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[10px] font-medium text-[#635E56] dark:text-[#A69F94]">
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  )}
+                {activeFeatureTab === 'certifications' && (
+                  <>
+                    <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 text-[#5B3E57] dark:text-[#D1A7CC] font-bold">
+                      Verifiable Authority
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
+                      Cryptographically Verified Credentials
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
+                      Completing all lectures, laboratory submissions, and passing the module quizzes awards an official Asivo Completion Certificate. Every credential features a unique cryptographic identifier that employers can publicly verify on /verify-certificate.
+                    </p>
+                    <div className="pt-2 flex flex-wrap gap-2 text-xs text-[#635E56] dark:text-[#A69F94]">
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Public URL Verification
+                      </span>
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> High-Resolution PDF Export
+                      </span>
+                    </div>
+                    <div className="pt-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => navigate('/certifications')}
+                        className="font-bold text-xs flex items-center gap-2"
+                      >
+                        <span>Verify a Certificate</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </>
+                )}
 
-                  {activeSandboxTab === 'redis' && (
-                    <>
-                      <h3 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1]">
-                        Distributed Caching & Mutex Locks
-                      </h3>
-                      <p className="text-xs text-[#635E56] dark:text-[#A69F94] leading-relaxed">
-                        Prevent cache stampedes under high concurrent load with Redisson distributed locks and sub-millisecond retrieval.
-                      </p>
-                      <div className="pt-2 flex flex-wrap gap-1.5">
-                        {['Redis 7.2 Sentinel', 'Distributed Locks', 'Session Clusters', 'STOMP Sockets'].map(chip => (
-                          <span key={chip} className="px-2 py-0.5 rounded-md bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[10px] font-medium text-[#635E56] dark:text-[#A69F94]">
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                <div className="pt-4 border-t border-[#E3DCD3] dark:border-white/10 flex items-center justify-between">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => triggerSandboxSimulation(activeSandboxTab)}
-                    disabled={isSimulatingPayload}
-                    className="font-bold text-xs flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    <span>{isSimulatingPayload ? 'Executing Payload...' : 'Fire Test Payload'}</span>
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/courses?search=' + activeSandboxTab)}
-                    className="text-xs font-semibold text-[#5B3E57] dark:text-[#D1A7CC] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Relevant Tracks</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
+                {activeFeatureTab === 'live' && (
+                  <>
+                    <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#EBF3EE] dark:bg-[#529E73]/20 text-[#2B6747] dark:text-[#529E73] font-bold">
+                      Synchronous Learning
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
+                      Live Virtual Classrooms & Cohorts
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
+                      Join scheduled live sessions led by principal architects. Ask technical questions directly, participate in real-time architecture teardowns, and collaborate with engineering peers through integrated live discussions.
+                    </p>
+                    <div className="pt-2 flex flex-wrap gap-2 text-xs text-[#635E56] dark:text-[#A69F94]">
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Real-time Q&A Discussion
+                      </span>
+                      <span className="flex items-center gap-1 font-semibold text-[#282521] dark:text-[#EDE8E1]">
+                        <Check className="w-3.5 h-3.5 text-[#2B6747]" /> Scheduled Faculty Teardowns
+                      </span>
+                    </div>
+                    <div className="pt-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => navigate(isAuthenticated ? '/student/live-classes' : '/courses')}
+                        className="font-bold text-xs flex items-center gap-2"
+                      >
+                        <span>View Live Schedule</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </>
+                )}
               </div>
 
-              {/* Simulated Live Microservice Terminal */}
-              <div className="lg:col-span-7 rounded-2xl bg-[#151413] border border-white/10 p-5 flex flex-col justify-between font-mono text-xs text-[#EDE8E1] shadow-inner space-y-4">
-                <div className="space-y-3">
-                  {/* Terminal Header */}
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-[#9B3835]" />
-                      <span className="w-3 h-3 rounded-full bg-[#935E1E]" />
-                      <span className="w-3 h-3 rounded-full bg-[#2B6747]" />
-                      <span className="ml-2 text-[11px] text-[#A69F94]">asivo-microservice-cluster:bash</span>
-                    </div>
-                    <span className="text-[10px] text-[#7A7368]">Port 8080 • Gateway Mesh</span>
+              {/* Realistic Feature Visual Mockup (Quiet Atelier Styled) */}
+              <div className="lg:col-span-7 rounded-2xl bg-[#F5F2EC] dark:bg-[#151413] border border-[#E3DCD3] dark:border-white/10 p-5 sm:p-6 shadow-inner space-y-4">
+                <div className="flex items-center justify-between border-b border-[#E3DCD3] dark:border-white/10 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-[#E3DCD3] dark:bg-white/20" />
+                    <span className="w-3 h-3 rounded-full bg-[#E3DCD3] dark:bg-white/20" />
+                    <span className="w-3 h-3 rounded-full bg-[#E3DCD3] dark:bg-white/20" />
+                    <span className="ml-2 text-xs font-mono font-semibold text-[#635E56] dark:text-[#A69F94]">
+                      asivo://classroom/track-16
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#2B6747] dark:text-[#529E73] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2B6747] dark:bg-[#529E73] animate-pulse" />
+                    Active Session
+                  </span>
+                </div>
+
+                {/* Mockup Preview Body */}
+                <div className="relative aspect-video rounded-xl overflow-hidden bg-[#1D1C1A] border border-white/10 flex flex-col justify-between p-4 text-white">
+                  <img
+                    src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&auto=format&fit=crop&q=80"
+                    alt="Classroom Theatre Interface"
+                    className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
+                  />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md text-[11px] font-semibold">
+                      Module 3: Microservice Event Sourcing & CQRS
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#5B3E57] text-[10px] font-bold">
+                      HD 1080p • 1.25x
+                    </span>
                   </div>
 
-                  {/* Terminal Stream Feed */}
-                  <div className="space-y-2 py-2 overflow-x-auto">
-                    {simulationLogs.map((log, idx) => (
-                      <div
-                        key={idx}
-                        className={`text-[11px] leading-relaxed transition-opacity ${
-                          idx === 0 ? 'text-[#D1A7CC] font-bold' : 'text-[#A69F94]'
-                        }`}
-                      >
-                        {log}
+                  <div className="relative z-10 text-center py-6">
+                    <div className="w-12 h-12 rounded-full bg-[#FFFEFA]/90 text-[#5B3E57] flex items-center justify-center mx-auto shadow-lg">
+                      <Play className="w-5 h-5 fill-current ml-0.5" />
+                    </div>
+                  </div>
+
+                  {/* Scrim control bar */}
+                  <div className="relative z-10 space-y-2 bg-black/70 backdrop-blur-md p-2.5 rounded-lg border border-white/10">
+                    <div className="w-full bg-white/20 h-1 rounded-full overflow-hidden">
+                      <div className="bg-[#D1A7CC] h-full w-2/5" />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[#EDE8E1]/80">
+                      <span>06:14 / 15:30 • Lecture 4 of 18</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs">Notes</span>
+                        <span className="text-xs">Q&A (24)</span>
+                        <span className="text-xs font-semibold text-[#D1A7CC]">Mark Complete ✓</span>
                       </div>
-                    ))}
+                    </div>
                   </div>
                 </div>
 
-                {/* Terminal Footer Status Bar */}
-                <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-[#7A7368]">
-                  <span>Environment: sandbox-k8s-pod-17</span>
-                  <span className="text-[#529E73] font-semibold">Latency: 1.2ms • 100% SLA</span>
+                <div className="flex items-center justify-between text-xs text-[#635E56] dark:text-[#A69F94] pt-1">
+                  <span>Syllabus: 4 Sections • 24 Video Lectures • 6 Quizzes</span>
+                  <span className="font-semibold text-[#5B3E57] dark:text-[#D1A7CC]">Certificate Verified Upon 100% Completion</span>
                 </div>
               </div>
             </div>
@@ -995,7 +1043,7 @@ export const LandingDashboard = () => {
 
         {/* ===================== CURATED CATALOG & SPOTLIGHT ===================== */}
         <section id="catalog" className="space-y-8">
-          
+
           {/* Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E3DCD3] dark:border-white/10">
             <div className="space-y-1">
@@ -1018,11 +1066,10 @@ export const LandingDashboard = () => {
                   key={lvl}
                   type="button"
                   onClick={() => setSelectedLevel(lvl)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
-                    selectedLevel === lvl
-                      ? 'bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-xs'
-                      : 'text-[#635E56] dark:text-[#A69F94] hover:text-[#282521] dark:hover:text-[#EDE8E1]'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${selectedLevel === lvl
+                    ? 'bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-xs'
+                    : 'text-[#635E56] dark:text-[#A69F94] hover:text-[#282521] dark:hover:text-[#EDE8E1]'
+                    }`}
                 >
                   {lvl === 'ALL' ? 'All Levels' : lvl}
                 </button>
@@ -1045,11 +1092,10 @@ export const LandingDashboard = () => {
                   aria-selected={isSelected}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`relative px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all select-none cursor-pointer border ${
-                    isSelected
-                      ? 'border-[#5B3E57] dark:border-[#D1A7CC] text-[#5B3E57] dark:text-[#D1A7CC] bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 shadow-xs font-bold'
-                      : 'border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A69F94] hover:text-[#282521] dark:hover:text-[#EDE8E1] bg-[#FFFEFA] dark:bg-[#1D1C1A]'
-                  }`}
+                  className={`relative px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all select-none cursor-pointer border ${isSelected
+                    ? 'border-[#5B3E57] dark:border-[#D1A7CC] text-[#5B3E57] dark:text-[#D1A7CC] bg-[#F2ECF1] dark:bg-[#D1A7CC]/15 shadow-xs font-bold'
+                    : 'border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A69F94] hover:text-[#282521] dark:hover:text-[#EDE8E1] bg-[#FFFEFA] dark:bg-[#1D1C1A]'
+                    }`}
                 >
                   <span>{cat === 'ALL' ? 'All Tracks' : cat}</span>
                 </button>
@@ -1225,63 +1271,106 @@ export const LandingDashboard = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {learningPaths.map((path) => (
-              <div
-                key={path.id}
-                className="p-6 sm:p-7 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 hover:border-[#5B3E57] dark:hover:border-[#D1A7CC]/40 transition-all flex flex-col justify-between space-y-6 shadow-xs group"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono text-[#5B3E57] dark:text-[#D1A7CC] font-bold px-2.5 py-1 rounded-lg bg-[#F2ECF1] dark:bg-[#D1A7CC]/15">
-                      {path.duration} • {path.coursesCount} Courses
-                    </span>
-                    <span className="text-[#2B6747] dark:text-[#529E73] font-semibold text-[11px]">
-                      {path.salary}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1] group-hover:text-[#5B3E57] dark:group-hover:text-[#D1A7CC] transition-colors tracking-tight">
-                      {path.title}
-                    </h3>
-                    <p className="text-xs font-medium text-[#9A6B56] dark:text-[#D9A48F] mt-0.5">
-                      {path.tagline}
-                    </p>
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
-                    {path.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1.5 pt-2">
-                    {path.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-2.5 py-1 rounded-md bg-[#F5F2EC] dark:bg-[#272523] border border-[#E3DCD3] dark:border-white/5 text-[11px] font-medium text-[#635E56] dark:text-[#A69F94]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+          {isPathsLoading && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div key={idx} className="p-6 sm:p-7 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 animate-pulse space-y-4">
+                  <div className="h-5 w-1/3 bg-[#E3DCD3]/60 dark:bg-white/10 rounded" />
+                  <div className="h-6 w-3/4 bg-[#E3DCD3]/60 dark:bg-white/10 rounded" />
+                  <div className="h-16 w-full bg-[#E3DCD3]/40 dark:bg-white/5 rounded" />
                 </div>
+              ))}
+            </div>
+          )}
 
-                <div className="pt-4 border-t border-[#E3DCD3] dark:border-white/10 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#635E56] dark:text-[#A69F94] group-hover:text-[#282521] dark:group-hover:text-[#EDE8E1] transition-colors">
-                    Explore Track Curriculum & Projects
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => navigate(path.destination)}
-                    className="w-9 h-9 rounded-xl bg-[#F5F2EC] dark:bg-[#272523] border border-[#E3DCD3] dark:border-white/10 flex items-center justify-center text-[#5B3E57] dark:text-[#D1A7CC] group-hover:bg-[#5B3E57] group-hover:text-[#FFFEFA] dark:group-hover:bg-[#D1A7CC] dark:group-hover:text-[#151413] transition-all cursor-pointer shadow-xs"
-                    aria-label={`Explore ${path.title}`}
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
+          {!isPathsLoading && pathsError && (
+            <div className="p-8 sm:p-10 my-4 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#9B3835]/30 text-center max-w-lg mx-auto shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-[#FAECEB] dark:bg-[#9B3835]/20 text-[#9B3835] mx-auto flex items-center justify-center mb-3">
+                <AlertCircle className="w-6 h-6" />
               </div>
-            ))}
-          </div>
+              <h3 className="text-lg font-bold text-[#282521] dark:text-[#EDE8E1] mb-1">
+                Unable to Load Learning Paths
+              </h3>
+              <p className="text-xs text-[#635E56] dark:text-[#A69F94] mb-4">
+                {pathsError}
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => loadCmsLandingPage()} leftIcon={RotateCcw}>
+                Retry Loading
+              </Button>
+            </div>
+          )}
+
+          {!isPathsLoading && !pathsError && learningPaths.length === 0 && (
+            <div className="p-8 my-4 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-center max-w-md mx-auto shadow-xs">
+              <Compass className="w-8 h-8 text-[#756E64] dark:text-[#7A7368] mx-auto mb-2 opacity-50" />
+              <h3 className="text-base font-bold text-[#282521] dark:text-[#EDE8E1] mb-1">
+                No Learning Paths Published Yet
+              </h3>
+              <p className="text-xs text-[#635E56] dark:text-[#A69F94]">
+                Our curriculum engineering leads are finalizing sequenced paths. Explore our individual courses in the meantime.
+              </p>
+            </div>
+          )}
+
+          {!isPathsLoading && !pathsError && learningPaths.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {learningPaths.map((path) => (
+                <div
+                  key={path.id}
+                  className="p-6 sm:p-7 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 hover:border-[#5B3E57] dark:hover:border-[#D1A7CC]/40 transition-all flex flex-col justify-between space-y-6 shadow-xs group"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono text-[#5B3E57] dark:text-[#D1A7CC] font-bold px-2.5 py-1 rounded-lg bg-[#F2ECF1] dark:bg-[#D1A7CC]/15">
+                        {path.duration} • {path.coursesCount} Courses
+                      </span>
+                      <span className="text-[#2B6747] dark:text-[#529E73] font-semibold text-[11px]">
+                        {path.salary}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1] group-hover:text-[#5B3E57] dark:group-hover:text-[#D1A7CC] transition-colors tracking-tight">
+                        {path.title}
+                      </h3>
+                      <p className="text-xs font-medium text-[#9A6B56] dark:text-[#D9A48F] mt-0.5">
+                        {path.tagline}
+                      </p>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
+                      {path.description}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {(path.skills || []).map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-2.5 py-1 rounded-md bg-[#F5F2EC] dark:bg-[#272523] border border-[#E3DCD3] dark:border-white/5 text-[11px] font-medium text-[#635E56] dark:text-[#A69F94]"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E3DCD3] dark:border-white/10 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#635E56] dark:text-[#A69F94] group-hover:text-[#282521] dark:group-hover:text-[#EDE8E1] transition-colors">
+                      Explore Track Curriculum & Projects
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate(path.destination || '/courses')}
+                      className="w-9 h-9 rounded-xl bg-[#F5F2EC] dark:bg-[#272523] border border-[#E3DCD3] dark:border-white/10 flex items-center justify-center text-[#5B3E57] dark:text-[#D1A7CC] group-hover:bg-[#5B3E57] group-hover:text-[#FFFEFA] dark:group-hover:bg-[#D1A7CC] dark:group-hover:text-[#151413] transition-all cursor-pointer shadow-xs"
+                      aria-label={`Explore ${path.title}`}
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* ===================== THE ASIVO STANDARD (PRODUCTION PILLARS) ===================== */}
@@ -1354,7 +1443,7 @@ export const LandingDashboard = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {instructors.map((inst) => (
+            {dynamicInstructors.map((inst) => (
               <div
                 key={inst.name}
                 onClick={() => navigate(`/courses?search=${encodeURIComponent(inst.name)}`)}
@@ -1393,55 +1482,57 @@ export const LandingDashboard = () => {
         </section>
 
         {/* ===================== VERIFIED STUDENT OUTCOMES ===================== */}
-        <section id="testimonials" className="py-12 border-t border-[#E3DCD3] dark:border-white/10 space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EBF3EE] dark:bg-[#529E73]/20 text-xs font-bold text-[#2B6747] dark:text-[#529E73]">
-              <Award className="w-3.5 h-3.5" />
-              <span>PROVEN OUTCOMES</span>
+        {testimonialsList.length > 0 && (
+          <section id="testimonials" className="py-12 border-t border-[#E3DCD3] dark:border-white/10 space-y-8">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EBF3EE] dark:bg-[#529E73]/20 text-xs font-bold text-[#2B6747] dark:text-[#529E73]">
+                <Award className="w-3.5 h-3.5" />
+                <span>PROVEN OUTCOMES</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
+                Engineers Leveling Up in Real Roles
+              </h2>
+              <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
+                Discover how engineers transitioned into staff roles and engineered resilient infrastructure.
+              </p>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#282521] dark:text-[#EDE8E1] tracking-tight">
-              Engineers Leveling Up in Real Roles
-            </h2>
-            <p className="text-xs sm:text-sm text-[#635E56] dark:text-[#A69F94] leading-relaxed">
-              Discover how engineers transitioned into staff roles and engineered resilient infrastructure.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {testimonialsList.map((test, idx) => (
-              <div
-                key={idx}
-                className="p-6 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 flex flex-col justify-between space-y-5 hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/30 transition-all shadow-xs"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Quote className="w-6 h-6 text-[#5B3E57]/60 dark:text-[#D1A7CC]/60" />
-                    <div className="flex items-center text-[#935E1E] text-xs font-bold">
-                      {'★'.repeat(test.rating || 5)}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {testimonialsList.map((test, idx) => (
+                <div
+                  key={idx}
+                  className="p-6 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 flex flex-col justify-between space-y-5 hover:border-[#5B3E57]/40 dark:hover:border-[#D1A7CC]/30 transition-all shadow-xs"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Quote className="w-6 h-6 text-[#5B3E57]/60 dark:text-[#D1A7CC]/60" />
+                      <div className="flex items-center text-[#935E1E] text-xs font-bold">
+                        {'★'.repeat(test.rating || 5)}
+                      </div>
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#282521] dark:text-[#EDE8E1] leading-relaxed italic">
+                      "{test.quote}"
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E3DCD3] dark:border-white/10 flex items-center gap-3">
+                    <img
+                      src={test.avatar}
+                      alt={test.author}
+                      className="w-10 h-10 rounded-full object-cover border border-[#E3DCD3] dark:border-white/10"
+                      loading="lazy"
+                    />
+                    <div className="min-w-0">
+                      <h5 className="text-xs font-bold text-[#282521] dark:text-[#EDE8E1] truncate">{test.author}</h5>
+                      <p className="text-[10px] text-[#635E56] dark:text-[#A69F94] truncate">{test.role}</p>
+                      <span className="text-[9px] text-[#5B3E57] dark:text-[#D1A7CC] font-mono font-semibold">{test.track}</span>
                     </div>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#282521] dark:text-[#EDE8E1] leading-relaxed italic">
-                    "{test.quote}"
-                  </p>
                 </div>
-
-                <div className="pt-4 border-t border-[#E3DCD3] dark:border-white/10 flex items-center gap-3">
-                  <img
-                    src={test.avatar}
-                    alt={test.author}
-                    className="w-10 h-10 rounded-full object-cover border border-[#E3DCD3] dark:border-white/10"
-                    loading="lazy"
-                  />
-                  <div className="min-w-0">
-                    <h5 className="text-xs font-bold text-[#282521] dark:text-[#EDE8E1] truncate">{test.author}</h5>
-                    <p className="text-[10px] text-[#635E56] dark:text-[#A69F94] truncate">{test.role}</p>
-                    <span className="text-[9px] text-[#5B3E57] dark:text-[#D1A7CC] font-mono font-semibold">{test.track}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ===================== CATEGORIZED FAQ ACCORDION ===================== */}
         <section id="faqs" className="py-12 border-t border-[#E3DCD3] dark:border-white/10 max-w-4xl mx-auto w-full space-y-6">
@@ -1465,57 +1556,96 @@ export const LandingDashboard = () => {
                 key={cat}
                 type="button"
                 onClick={() => setActiveFaqCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeFaqCategory === cat
-                    ? 'bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-2xs'
-                    : 'bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A69F94]'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeFaqCategory === cat
+                  ? 'bg-[#5B3E57] dark:bg-[#D1A7CC] text-[#FFFEFA] dark:text-[#151413] font-bold shadow-2xs'
+                  : 'bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-[#635E56] dark:text-[#A69F94]'
+                  }`}
               >
                 {cat}
               </button>
             ))}
           </div>
 
-          <div className="space-y-3 pt-2">
-            {filteredFaqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className="rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 overflow-hidden shadow-2xs transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F5F2EC]/50 dark:hover:bg-white/[0.02] focus:outline-none focus:ring-1 focus:ring-[#5B3E57]"
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${idx}`}
-                  >
-                    <span className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1]">{faq.question}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#756E64] dark:text-[#7A7368] shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#5B3E57] dark:text-[#D1A7CC]' : ''
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${idx}`}
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="px-5 pb-5 text-xs text-[#635E56] dark:text-[#A69F94] leading-relaxed border-t border-[#E3DCD3]/60 dark:border-white/5 pt-3"
-                      >
-                        {faq.answer}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+          {isFaqsLoading && (
+            <div className="space-y-3 pt-2">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div key={idx} className="p-5 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 animate-pulse space-y-2">
+                  <div className="h-4 w-2/3 bg-[#E3DCD3]/60 dark:bg-white/10 rounded" />
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
+
+          {!isFaqsLoading && faqsError && (
+            <div className="p-8 sm:p-10 my-4 rounded-3xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#9B3835]/30 text-center max-w-lg mx-auto shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-[#FAECEB] dark:bg-[#9B3835]/20 text-[#9B3835] mx-auto flex items-center justify-center mb-3">
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-bold text-[#282521] dark:text-[#EDE8E1] mb-1">
+                Unable to Load FAQs
+              </h3>
+              <p className="text-xs text-[#635E56] dark:text-[#A69F94] mb-4">
+                {faqsError}
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => loadCmsLandingPage()} leftIcon={RotateCcw}>
+                Retry Loading
+              </Button>
+            </div>
+          )}
+
+          {!isFaqsLoading && !faqsError && filteredFaqs.length === 0 && (
+            <div className="p-8 my-4 rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 text-center max-w-md mx-auto shadow-xs">
+              <HelpCircle className="w-8 h-8 text-[#756E64] dark:text-[#7A7368] mx-auto mb-2 opacity-50" />
+              <h3 className="text-base font-bold text-[#282521] dark:text-[#EDE8E1] mb-1">
+                No Questions Published Yet
+              </h3>
+              <p className="text-xs text-[#635E56] dark:text-[#A69F94]">
+                There are currently no published questions in the &ldquo;{activeFaqCategory}&rdquo; category.
+              </p>
+            </div>
+          )}
+
+          {!isFaqsLoading && !faqsError && filteredFaqs.length > 0 && (
+            <div className="space-y-3 pt-2">
+              {filteredFaqs.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-2xl bg-[#FFFEFA] dark:bg-[#1D1C1A] border border-[#E3DCD3] dark:border-white/10 overflow-hidden shadow-2xs transition-colors"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F5F2EC]/50 dark:hover:bg-white/[0.02] focus:outline-none focus:ring-1 focus:ring-[#5B3E57]"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${idx}`}
+                    >
+                      <span className="text-sm font-bold text-[#282521] dark:text-[#EDE8E1]">{faq.question}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#756E64] dark:text-[#7A7368] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#5B3E57] dark:text-[#D1A7CC]' : ''
+                          }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          id={`faq-answer-${idx}`}
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.25 }}
+                          className="px-5 pb-5 text-xs text-[#635E56] dark:text-[#A69F94] leading-relaxed border-t border-[#E3DCD3]/60 dark:border-white/5 pt-3"
+                        >
+                          {faq.answer}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       </main>
 
@@ -1524,7 +1654,7 @@ export const LandingDashboard = () => {
         <div className="max-w-7xl mx-auto space-y-12">
           {/* Main 4-Column Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
-            
+
             {/* Col 1: Brand & Positioning */}
             <div className="lg:col-span-2 space-y-4">
               <div className="flex items-center gap-3">

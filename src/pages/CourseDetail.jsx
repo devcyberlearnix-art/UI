@@ -35,6 +35,7 @@ import { useAuth } from '../context/AuthContext';
 import Button from '../design-system/primitives/Button';
 import Badge from '../design-system/primitives/Badge';
 import { Skeleton } from '../design-system/primitives/Skeleton';
+import HeaderNav from '../design-system/layout/HeaderNav';
 import { resolveCoverImage } from '../design-system/components/CourseCard';
 
 const SPRING_TRANSITION = {
@@ -234,10 +235,13 @@ export const CourseDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] flex items-center justify-center p-6">
-        <div className="text-center space-y-3">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#5B3E57] dark:border-[#D1A7CC] border-t-transparent" />
-          <p className="text-xs font-mono text-[#635E56] dark:text-[#A8A196]">Accessing curriculum node telemetry...</p>
+      <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] flex flex-col">
+        <HeaderNav />
+        <div className="flex-1 flex items-center justify-center p-6">
+          <div className="text-center space-y-3">
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#5B3E57] dark:border-[#D1A7CC] border-t-transparent" />
+            <p className="text-xs font-medium text-[#635E56] dark:text-[#A8A196]">Loading course curriculum and details...</p>
+          </div>
         </div>
       </div>
     );
@@ -245,14 +249,17 @@ export const CourseDetail = () => {
 
   if (error || !course) {
     return (
-      <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] flex items-center justify-center p-6">
-        <div className="text-center space-y-4 max-w-md">
-          <AlertCircle className="text-rose-400 w-12 h-12 mx-auto" />
-          <h2 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">Curriculum Node Unavailable</h2>
-          <p className="text-xs text-[#635E56] dark:text-[#A8A196] leading-relaxed">{error || 'Course not found in active catalog.'}</p>
-          <Button variant="primary" size="sm" onClick={() => navigate('/courses')}>
-            Return to Catalog
-          </Button>
+      <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] flex flex-col">
+        <HeaderNav />
+        <div className="flex-1 flex items-center justify-center p-6">
+          <div className="text-center space-y-4 max-w-md">
+            <AlertCircle className="text-rose-500 w-12 h-12 mx-auto" />
+            <h2 className="text-xl font-bold text-[#282521] dark:text-[#EDE8E1] tracking-tight">Course Details Unavailable</h2>
+            <p className="text-xs text-[#635E56] dark:text-[#A8A196] leading-relaxed">{error || 'Course not found in active catalog.'}</p>
+            <Button variant="primary" size="sm" onClick={() => navigate('/courses')}>
+              Return to Catalog
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -263,6 +270,7 @@ export const CourseDetail = () => {
 
   return (
     <div className="min-h-screen bg-[#F5F2EC] dark:bg-[#151413] text-[#282521] dark:text-[#EDE8E1] font-sans selection:bg-[#5B3E57]/20 dark:selection:bg-[#D1A7CC]/30">
+      <HeaderNav />
       {/* ===================== HERO SECTION ===================== */}
       <section className="border-b border-[#E3DCD3] dark:border-white/[0.04] bg-[#FFFEFA] dark:bg-[#1D1C1A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -556,7 +564,7 @@ export const CourseDetail = () => {
                                 className="border-t border-[#E3DCD3] dark:border-white/[0.04] divide-y divide-[#E3DCD3] dark:divide-white/[0.04]"
                               >
                                 {section.lectures?.map((lecture, lIdx) => {
-                                  const lectureKey = lecture.id ?? lecture.lectureId ?? `lecture-${lIdx}`;
+                                  const lectureKey = `sec-${sectionKey}-lec-${lecture.id ?? lecture.lectureId ?? lIdx}`;
                                   return (
                                     <div
                                       key={lectureKey}
@@ -637,7 +645,7 @@ export const CourseDetail = () => {
                   {requirements.length > 0 ? (
                     requirements.map((req, i) => (
                       <div
-                        key={i}
+                        key={`req-${i}-${typeof req === 'string' ? req.slice(0, 15) : (req.id || i)}`}
                         className="flex items-center gap-3 p-3 rounded-xl bg-[#F5F2EC]/60 dark:bg-[#151413]/70 border border-[#E3DCD3] dark:border-white/[0.04] text-xs text-[#282521] dark:text-[#EDE8E1]"
                       >
                         <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />

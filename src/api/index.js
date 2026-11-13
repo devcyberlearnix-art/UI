@@ -27,3 +27,5 @@ export { notificationApi } from "./notificationApi";
 export { quizApi } from "./quizApi";
 export { liveClassApi } from "./liveClassApi";
 export { assignmentApi } from "./assignmentApi";
+export { discussionApi } from "./discussionApi";
+export { cmsPublicApi, cmsAdminApi } from "./cmsApi";
