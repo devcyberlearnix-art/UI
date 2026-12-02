@@ -35,6 +35,7 @@ import {
   Check,
   Clock,
   ChevronRight,
+  AlertCircle,
 } from 'lucide-react';
 import HeaderNav from '../design-system/layout/HeaderNav';
 import CourseCard from '../design-system/components/CourseCard';
