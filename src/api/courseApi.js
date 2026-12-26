@@ -178,6 +178,24 @@ export const courseApi = {
     }
   },
 
+  createRequirement: async (courseId, dto) => {
+    const response = await axiosInstance.post(`/api/v1/courses/${courseId}/requirements`, {
+      ...dto,
+      courseId: Number(courseId),
+    });
+    return response.data;
+  },
+
+  updateRequirement: async (requirementId, dto) => {
+    const response = await axiosInstance.put(`/api/v1/courses/requirements/${requirementId}`, dto);
+    return response.data;
+  },
+
+  deleteRequirement: async (requirementId) => {
+    const response = await axiosInstance.delete(`/api/v1/courses/requirements/${requirementId}`);
+    return response.data;
+  },
+
   /**
    * GET /api/v1/courses/{courseId}/outcomes
    * Get learning outcomes
@@ -190,6 +208,24 @@ export const courseApi = {
       console.warn(`[courseApi] GET /api/v1/courses/${courseId}/outcomes failed`);
       throw err;
     }
+  },
+
+  createOutcome: async (courseId, dto) => {
+    const response = await axiosInstance.post(`/api/v1/courses/${courseId}/outcomes`, {
+      ...dto,
+      courseId: Number(courseId),
+    });
+    return response.data;
+  },
+
+  updateOutcome: async (outcomeId, dto) => {
+    const response = await axiosInstance.put(`/api/v1/courses/outcomes/${outcomeId}`, dto);
+    return response.data;
+  },
+
+  deleteOutcome: async (outcomeId) => {
+    const response = await axiosInstance.delete(`/api/v1/courses/outcomes/${outcomeId}`);
+    return response.data;
   },
 
   /**
@@ -206,6 +242,24 @@ export const courseApi = {
     }
   },
 
+  createMaterial: async (courseId, dto) => {
+    const response = await axiosInstance.post(`/api/v1/courses/${courseId}/materials`, {
+      ...dto,
+      courseId: Number(courseId),
+    });
+    return response.data;
+  },
+
+  updateMaterial: async (materialId, dto) => {
+    const response = await axiosInstance.put(`/api/v1/courses/materials/${materialId}`, dto);
+    return response.data;
+  },
+
+  deleteMaterial: async (materialId) => {
+    const response = await axiosInstance.delete(`/api/v1/courses/materials/${materialId}`);
+    return response.data;
+  },
+
   /**
    * GET /api/v1/courses/{courseId}/faqs
    * Get course FAQs
@@ -218,6 +272,51 @@ export const courseApi = {
       console.warn(`[courseApi] GET /api/v1/courses/${courseId}/faqs failed`);
       throw err;
     }
+  },
+
+  createFAQ: async (courseId, dto) => {
+    const response = await axiosInstance.post(`/api/v1/courses/${courseId}/faqs`, {
+      ...dto,
+      courseId: Number(courseId),
+    });
+    return response.data;
+  },
+
+  updateFAQ: async (faqId, dto) => {
+    const response = await axiosInstance.put(`/api/v1/courses/faqs/${faqId}`, dto);
+    return response.data;
+  },
+
+  deleteFAQ: async (faqId) => {
+    const response = await axiosInstance.delete(`/api/v1/courses/faqs/${faqId}`);
+    return response.data;
+  },
+
+  /**
+   * PUT /api/v1/courses/{id}
+   * Update course (Instructor/Admin)
+   */
+  updateCourse: async (courseId, courseData) => {
+    const response = await axiosInstance.put(`/api/v1/courses/${courseId}`, courseData);
+    return response.data;
+  },
+
+  /**
+   * PATCH /api/v1/courses/{id}
+   * Partial update course (Instructor/Admin)
+   */
+  patchCourse: async (courseId, courseData) => {
+    const response = await axiosInstance.patch(`/api/v1/courses/${courseId}`, courseData);
+    return response.data;
+  },
+
+  /**
+   * PATCH /api/v1/courses/{id}/status
+   * Update course status (e.g., DRAFT -> PENDING_REVIEW)
+   */
+  updateCourseStatus: async (courseId, status) => {
+    const response = await axiosInstance.patch(`/api/v1/courses/${courseId}/status`, { status });
+    return response.data;
   },
 
   /**
@@ -519,21 +618,60 @@ export const courseApi = {
    * POST /api/v1/upload/video
    * Upload video to Google Drive (Instructor/Admin)
    */
-  uploadVideo: async (file) => {
+  uploadVideo: async (file, onUploadProgress) => {
     try {
       const formData = new FormData();
       formData.append('file', file);
 
       const response = await axiosInstance.post('/api/v1/upload/video', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+        timeout: 300000,
+        onUploadProgress: (progressEvent) => {
+          if (onUploadProgress && progressEvent.total) {
+            const pct = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            onUploadProgress(pct);
+          }
+        },
       });
       return response.data;
     } catch (err) {
       console.warn('[courseApi] POST /api/v1/upload/video failed');
       throw err;
     }
+  },
+
+  uploadFile: async (file, onUploadProgress) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await axiosInstance.post('/api/v1/upload/video', formData, {
+      timeout: 300000,
+      onUploadProgress: (progressEvent) => {
+        if (onUploadProgress && progressEvent.total) {
+          const pct = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          onUploadProgress(pct);
+        }
+      },
+    });
+    return response.data;
+  },
+
+  uploadInstructorResource: async (instructorId, courseId, file, type = 'DOCUMENT', onUploadProgress) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('type', type);
+    const response = await axiosInstance.post(
+      `/api/v1/instructors/${instructorId}/courses/${courseId}/modules/upload`,
+      formData,
+      {
+        timeout: 300000,
+        onUploadProgress: (progressEvent) => {
+          if (onUploadProgress && progressEvent.total) {
+            const pct = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            onUploadProgress(pct);
+          }
+        },
+      }
+    );
+    return response.data;
   },
 
   // ============================================

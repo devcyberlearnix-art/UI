@@ -126,8 +126,9 @@ axiosInstance.interceptors.response.use(
         sessionStorage.getItem('refresh_token')
       );
 
-      // Attempt token refresh on 401 for protected endpoints ONLY if request sent auth AND refresh token exists
-      if (status === 401 && hadAuthHeader && !isPublicAuthCall && !isRefreshEndpoint && hasRefreshToken) {
+      // Attempt token refresh on 401 for protected endpoints ONLY if request sent auth, not already retried, AND refresh token exists
+      if (status === 401 && hadAuthHeader && !config?._retry && !isPublicAuthCall && !isRefreshEndpoint && hasRefreshToken) {
+        config._retry = true;
         if (isRefreshing) {
           // Queue concurrent 401 requests while refresh is already in flight
           return new Promise((resolve, reject) => {
